@@ -1,0 +1,2398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ADS RCT Dispatch" />
+  <link id="pwa-manifest-link" rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>ADS WhatsApp RCT Dispatch — GMCH Nagpur</title>
+  <meta name="description" content="MD Psychiatry Thesis RCT (GMCH Nagpur) HITL WhatsApp dispatch companion with the locked 24-message EN/Marathi/Hindi Message_Bank, auto Week 1–12 progression, CONSORT digital-exclusion log, and Receipt/Read fidelity tracking." />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #e2e8f0;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #1e293b;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --link: #2563eb;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #dc2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120;
+        --foreground: #e2e8f0;
+        --card: #111827;
+        --card-border: #1e293b;
+        --border: #1e293b;
+        --secondary: #1e293b;
+        --secondary-foreground: #e2e8f0;
+        --muted-foreground: #94a3b8;
+        --placeholder: #64748b;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --link: #60a5fa;
+        --success: #4ade80;
+        --warning: #fbbf24;
+        --error: #f87171;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--background); color: var(--foreground);
+      font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tab-btn { position: relative; transition: color 0.15s ease; }
+    .tab-btn[aria-selected="true"] { color: var(--foreground); font-weight: 600; }
+    .tab-btn[aria-selected="true"]::after {
+      content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+      height: 2px; border-radius: 2px; background: var(--primary);
+    }
+    .btn-primary { background: var(--primary); color: var(--primary-foreground); transition: opacity 0.15s, transform 0.1s; }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.985); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary { background: var(--secondary); color: var(--secondary-foreground); border: 1px solid var(--border); transition: border-color 0.15s; }
+    .btn-secondary:hover { border-color: var(--muted-foreground); }
+    .btn-ghost { color: var(--muted-foreground); transition: color 0.15s, background-color 0.15s; }
+    .btn-ghost:hover { color: var(--foreground); background: var(--secondary); }
+    .input-field {
+      width: 100%; background: var(--background); color: var(--foreground);
+      border: 1px solid var(--border); border-radius: 0.5rem;
+      padding: 0.45rem 0.68rem; font-size: 0.875rem; outline: none; transition: border-color 0.15s;
+    }
+    .input-field::placeholder { color: var(--placeholder); }
+    .input-field:focus { border-color: var(--primary); }
+    .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 0.75rem; }
+    .badge-soft {
+      display: inline-flex; align-items: center; gap: 0.25rem;
+      font-size: 0.72rem; font-weight: 500; padding: 0.12rem 0.5rem;
+      border-radius: 9999px; border: 1px solid var(--border);
+      background: var(--secondary); color: var(--secondary-foreground); white-space: nowrap;
+    }
+    .chip-btn {
+      font-size: 0.74rem; font-weight: 500; padding: 0.2rem 0.6rem;
+      border-radius: 9999px; border: 1px solid var(--border);
+      background: var(--secondary); color: var(--muted-foreground);
+      white-space: nowrap; cursor: pointer; transition: all 0.15s;
+    }
+    .chip-btn[data-active="true"] { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+    .toast-enter { animation: toastSlide 0.2s ease-out; }
+    @keyframes toastSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-backdrop { background: rgba(0, 0, 0, 0.54); backdrop-filter: blur(2px); }
+    .devanagari { line-height: 1.65; }
+    .bar-track { background: var(--secondary); border-radius: 9999px; height: 8px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 9999px; transition: width 0.3s ease; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] min-h-screen">
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 pb-14">
+    <!-- Header -->
+    <header class="pt-4 sm:pt-5 pb-3 flex flex-wrap items-start justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-[var(--foreground)]">ADS WhatsApp RCT Dispatch</h1>
+          <span class="badge-soft text-[var(--muted-foreground)]" id="header-clinic-badge">GMCH Nagpur</span>
+          <span class="badge-soft text-[var(--muted-foreground)]">ICD-11: 6C40.2</span>
+        </div>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
+          12-Week Unidirectional EN / मराठी / हिन्दी · 24-Message CVI-Locked Bank · HITL Protocol
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)] shrink-0">
+        <button type="button" id="header-sync-badge" class="badge-soft cursor-pointer" title="Configure or trigger Supabase multi-device sync">Local only · Sign in</button>
+        <button type="button" id="btn-header-settings" class="badge-soft cursor-pointer font-medium text-[var(--foreground)]" title="Open Settings &amp; Multi-Device Sync">⚙ Settings</button>
+        <span class="badge-soft" id="header-link-mode-badge">wa.me (Mobile)</span>
+        <span class="badge-soft" id="header-schedule-text">Sun, Thu · 09:30 IST</span>
+      </div>
+    </header>
+
+    <!-- Blinding & Governance Notice -->
+    <div id="notice-banner" class="mb-3 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+      <span><strong>Arm A Dispatch Only:</strong> Keep blinded <code>Outcomes_CRF</code> &amp; confidential SNOSE files separate. Local workspace starts with fictional demo rows (<code>ADS-01..05</code>)—clear them before live enrollment.</span>
+      <button type="button" id="btn-dismiss-notice" class="text-[var(--link)] hover:underline font-medium shrink-0">Hide</button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex flex-wrap items-center gap-x-1 gap-y-0.5 border-b border-[var(--border)] mb-4 sm:mb-5" role="tablist">
+      <button class="tab-btn px-2.5 sm:px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-[var(--muted-foreground)] whitespace-nowrap shrink-0 flex items-center gap-1.5" role="tab" aria-selected="true" data-tab="roster" id="tab-roster">
+        <span>Arm A Roster</span>
+        <span class="text-xs px-1.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--foreground)] font-mono tabular-nums" id="nav-roster-count">0/60</span>
+      </button>
+      <button class="tab-btn px-2.5 sm:px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-[var(--muted-foreground)] whitespace-nowrap shrink-0 flex items-center gap-1.5" role="tab" aria-selected="false" data-tab="dispatch" id="tab-dispatch">
+        <span>Dispatch Queue</span>
+        <span class="text-xs px-1.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--foreground)] font-mono tabular-nums" id="nav-queue-count">0</span>
+      </button>
+      <button class="tab-btn px-2.5 sm:px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-[var(--muted-foreground)] whitespace-nowrap shrink-0" role="tab" aria-selected="false" data-tab="bank" id="tab-bank">
+        Message Bank (24)
+      </button>
+      <button class="tab-btn px-2.5 sm:px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-[var(--muted-foreground)] whitespace-nowrap shrink-0" role="tab" aria-selected="false" data-tab="log" id="tab-log">
+        Sent Log
+      </button>
+      <button class="tab-btn px-2.5 sm:px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-[var(--muted-foreground)] whitespace-nowrap shrink-0" role="tab" aria-selected="false" data-tab="screening" id="tab-screening">
+        Screening (CONSORT)
+      </button>
+      <button class="tab-btn px-2.5 sm:px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-[var(--muted-foreground)] whitespace-nowrap shrink-0" role="tab" aria-selected="false" data-tab="analytics" id="tab-analytics">
+        Analytics
+      </button>
+      <button class="tab-btn px-2.5 sm:px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-[var(--muted-foreground)] whitespace-nowrap shrink-0" role="tab" aria-selected="false" data-tab="settings" id="tab-settings">
+        ⚙ Settings
+      </button>
+    </nav>
+
+    <!-- ===================== VIEW: ARM A ROSTER ===================== -->
+    <section id="view-roster" class="space-y-4">
+      <!-- Progress Card -->
+      <div class="card p-3 sm:p-4 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <h2 class="text-sm font-semibold">Arm A Dispatch Enrollment</h2>
+            <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]" id="target-progress-label">0 / 60 Arm A</span>
+            <span class="text-xs text-[var(--muted-foreground)]" id="target-remaining-label">(N = 120 RCT total · 60 Arm A / 60 Arm B)</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5" id="target-lang-breakdown"></div>
+        </div>
+        <div class="bar-track"><div id="target-progress-bar" class="bar-fill" style="width:0%;background:var(--primary);"></div></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+          <div id="target-phase-breakdown" class="flex flex-wrap items-center gap-x-3 gap-y-0.5"></div>
+          <div class="flex items-center gap-3">
+            <span id="target-privacy-breakdown"></span>
+            <button type="button" id="btn-clear-demo" class="hidden text-[var(--warning)] hover:underline font-medium"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rapid Quick Add -->
+      <form id="form-quick-add" class="card p-3 sm:p-4 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-semibold">Quick Add Arm A Participant <span class="font-normal text-[var(--muted-foreground)]">(auto-computes Week 1–12 &amp; next Msg_No)</span></div>
+          <span id="qa-feedback" class="text-xs font-medium"></span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+          <div class="sm:col-span-2">
+            <label for="qa-study-id" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Study ID *</label>
+            <input id="qa-study-id" type="text" required autocomplete="off" class="input-field !py-1.5 font-mono text-xs" placeholder="ADS-06" />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="qa-name" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Patient Name *</label>
+            <input id="qa-name" type="text" required autocomplete="off" class="input-field !py-1.5 text-sm" placeholder="Suresh Pawar" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="qa-phone" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Mobile *</label>
+            <input id="qa-phone" type="tel" required inputmode="numeric" autocomplete="off" class="input-field !py-1.5 font-mono text-xs" placeholder="10-digit" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="qa-lang" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Language</label>
+            <select id="qa-lang" class="input-field !py-1.5 !px-2 text-xs">
+              <option value="Marathi">मराठी (Marathi)</option>
+              <option value="Hindi">हिन्दी (Hindi)</option>
+              <option value="English">English</option>
+              <option value="Marathi+Hindi">मराठी + हिन्दी</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="qa-enroll" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Enrollment Date</label>
+            <input id="qa-enroll" type="date" class="input-field !py-1.5 !px-1.5 font-mono text-xs" />
+          </div>
+          <div class="sm:col-span-1">
+            <button type="submit" class="btn-primary w-full text-xs font-medium py-[7px] px-2 rounded-lg whitespace-nowrap">+ Add</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Filters & Exports -->
+      <div class="card p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[200px]">
+          <input type="search" id="roster-search" class="input-field !py-1.5 max-w-[210px] text-xs" placeholder="Search Study ID, name, phone..." />
+          <select id="roster-lang-filter" class="input-field !w-auto !py-1.5 !px-2 text-xs">
+            <option value="ALL">All Languages</option>
+            <option value="Marathi">Marathi</option>
+            <option value="Hindi">Hindi</option>
+            <option value="English">English</option>
+            <option value="Marathi+Hindi">Marathi + Hindi</option>
+          </select>
+          <select id="roster-phase-filter" class="input-field !w-auto !py-1.5 !px-2 text-xs">
+            <option value="ALL">All Phases (Wk 1–12)</option>
+            <option value="1-2">Wk 1–2: MET</option>
+            <option value="3-6">Wk 3–6: CBT</option>
+            <option value="7-9">Wk 7–9: 12-Step</option>
+            <option value="10-12">Wk 10–12: Family/Maint</option>
+            <option value="DONE">Completed 24/24</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="btn-toggle-compact" class="btn-ghost text-xs px-2.5 py-1.5 rounded-lg">Compact</button>
+          <button type="button" id="btn-bulk-import" class="btn-secondary text-xs font-medium px-2.5 py-1.5 rounded-lg">Bulk Import</button>
+          <button type="button" id="btn-export-sheet1" class="btn-secondary text-xs font-medium px-2.5 py-1.5 rounded-lg">Export Sheet1 CSV</button>
+          <button type="button" id="btn-add-full" class="btn-ghost text-xs px-2.5 py-1.5 rounded-lg">Full Form</button>
+        </div>
+      </div>
+
+      <div id="roster-list" class="space-y-2"></div>
+    </section>
+
+    <!-- ===================== VIEW: DISPATCH QUEUE (HITL) ===================== -->
+    <section id="view-dispatch" class="hidden space-y-4">
+      <div class="card p-3 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs text-[var(--muted-foreground)] flex items-center gap-1.5">
+              <span>Phase</span>
+              <select id="q-phase-filter" class="input-field !w-auto !py-1.5 !px-2 text-xs">
+                <option value="ALL">All due</option>
+                <option value="1-2">Wk 1–2: MET</option>
+                <option value="3-6">Wk 3–6: CBT</option>
+                <option value="7-9">Wk 7–9: 12-Step</option>
+                <option value="10-12">Wk 10–12: Family/Maint</option>
+              </select>
+            </label>
+            <label class="text-xs text-[var(--muted-foreground)] flex items-center gap-1.5">
+              <span>Link Mode</span>
+              <select id="q-link-mode" class="input-field !w-auto !py-1.5 !px-2 text-xs">
+                <option value="wa_me">Mobile (wa.me)</option>
+                <option value="desktop">Desktop (whatsapp://)</option>
+              </select>
+            </label>
+            <label class="text-xs text-[var(--muted-foreground)] flex items-center gap-1.5">
+              <span>Lang Override</span>
+              <select id="q-lang-override" class="input-field !w-auto !py-1.5 !px-2 text-xs">
+                <option value="PATIENT">Per patient</option>
+                <option value="Marathi">Marathi</option>
+                <option value="Hindi">Hindi</option>
+                <option value="English">English</option>
+                <option value="Marathi+Hindi">Marathi + Hindi</option>
+              </select>
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btn-approve-all" class="btn-secondary text-xs font-medium px-3 py-1.5 rounded-lg">✓ Approve All Due</button>
+            <button type="button" id="btn-start-batch" class="btn-primary text-xs font-medium px-3 py-1.5 rounded-lg">▶ Batch Runner</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" id="q-skip-today" class="accent-[var(--primary)]" checked />
+              <span>Auto-skip sent today</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" id="q-hide-sent" class="accent-[var(--primary)]" />
+              <span>Hide sent</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" id="q-include-helpline" class="accent-[var(--primary)]" />
+              <span>Append Tele-MANAS (14416)</span>
+            </label>
+          </div>
+          <span id="q-summary-meta" class="font-mono"></span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div class="text-xs text-[var(--muted-foreground)]">
+          <span class="font-semibold text-[var(--foreground)] font-mono tabular-nums" id="q-progress-text">0 / 0</span> dispatched today
+          <span class="mx-1.5 opacity-50">·</span>
+          <span id="q-approved-text">0 approved</span>
+        </div>
+        <div class="w-40 sm:w-52 h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden">
+          <div id="q-progress-bar" class="h-full bg-[var(--success)] transition-all duration-300" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div id="dispatch-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ===================== VIEW: MESSAGE BANK (24) ===================== -->
+    <section id="view-bank" class="hidden space-y-4">
+      <div class="card p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[200px]">
+          <input type="search" id="bank-search" class="input-field !py-1.5 max-w-xs text-xs" placeholder="Search Msg #, construct, text, source..." />
+          <select id="bank-phase-filter" class="input-field !w-auto !py-1.5 !px-2 text-xs">
+            <option value="ALL">All 24 RCT + Supplemental</option>
+            <option value="1-2">Weeks 1–2: MET (Msgs 1–4)</option>
+            <option value="3-6">Weeks 3–6: CBT (Msgs 5–12)</option>
+            <option value="7-9">Weeks 7–9: 12-Step (Msgs 13–18)</option>
+            <option value="10-12">Weeks 10–12: Family/Maint (Msgs 19–24)</option>
+            <option value="SUPP">Supplemental Overdue</option>
+          </select>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)]" id="bank-cvi-summary">0 / 24 CVI Approved</div>
+      </div>
+      <div id="bank-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ===================== VIEW: SENT LOG ===================== -->
+    <section id="view-log" class="hidden space-y-4">
+      <div class="card p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-semibold">Sent Log — Dispatch &amp; Receipt/Read Fidelity</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Separates <strong>Dispatched</strong> (Sent_Log) from <strong>Receipt/Read Proxy</strong> (delivery/read ticks or self-report) per reviewer feedback.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-export-sent-log" class="btn-secondary text-xs font-medium px-3 py-1.5 rounded-lg">Export Sent_Log CSV</button>
+          <button type="button" id="btn-clear-log" class="btn-ghost text-xs px-2.5 py-1.5 rounded-lg text-[var(--error)]">Clear Log</button>
+        </div>
+      </div>
+      <div id="log-list" class="space-y-2"></div>
+    </section>
+
+    <!-- ===================== VIEW: CONSORT SCREENING LOG ===================== -->
+    <section id="view-screening" class="hidden space-y-4">
+      <div class="card p-3 sm:p-4 space-y-3">
+        <div>
+          <h2 class="text-sm font-semibold">CONSORT Screening &amp; Digital-Exclusion Log</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Tracks every screened post-detox ADS patient (feature phone, illiteracy, shared family handset) for publishable feasibility data.</p>
+        </div>
+        <form id="form-screening" class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+          <div class="sm:col-span-2">
+            <label for="scr-id" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Screen ID</label>
+            <input id="scr-id" type="text" required class="input-field !py-1.5 font-mono text-xs" placeholder="SCR-001" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="scr-date" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Date</label>
+            <input id="scr-date" type="date" class="input-field !py-1.5 font-mono text-xs" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="scr-outcome" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Outcome</label>
+            <select id="scr-outcome" class="input-field !py-1.5 text-xs">
+              <option value="Enrolled">Eligible &amp; Enrolled</option>
+              <option value="Excluded">Excluded</option>
+            </select>
+          </div>
+          <div class="sm:col-span-4">
+            <label for="scr-reason" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Reason (if Excluded)</label>
+            <select id="scr-reason" class="input-field !py-1.5 text-xs">
+              <option value="None">—</option>
+              <option value="Feature phone / no WhatsApp">Feature phone / no WhatsApp</option>
+              <option value="Illiterate / reading barrier">Illiterate / reading barrier</option>
+              <option value="Shared family device (stigma risk)">Shared family device (stigma risk)</option>
+              <option value="Declined consent">Declined consent</option>
+              <option value="CIWA-Ar >= 8 / medically unstable">CIWA-Ar ≥ 8 / medically unstable</option>
+              <option value="Other clinical exclusion">Other clinical exclusion</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="btn-primary w-full text-xs font-medium py-[7px] rounded-lg">+ Log Screen</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="screening-stats"></div>
+      <div class="card p-3 sm:p-4 flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold">Recorded Screening Entries</span>
+        <button type="button" id="btn-export-screening" class="btn-secondary text-xs font-medium px-3 py-1.5 rounded-lg">Export Screening CSV</button>
+      </div>
+      <div id="screening-list" class="space-y-1.5"></div>
+    </section>
+
+    <!-- ===================== VIEW: ANALYTICS ===================== -->
+    <section id="view-analytics" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-semibold">Trial Fidelity &amp; Feasibility Analytics</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Arm A dispatch metrics only (blinded <code>Outcomes_CRF</code> endpoints remain separated).</p>
+        </div>
+        <button type="button" id="btn-export-audit" class="btn-secondary text-xs font-medium px-3 py-1.5 rounded-lg">Export De-identified Audit CSV</button>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="card p-3.5">
+          <div class="text-xs text-[var(--muted-foreground)]">Per-Protocol ≥75% Fidelity</div>
+          <div class="text-2xl font-semibold font-mono tabular-nums mt-1" id="an-pp-rate">—</div>
+          <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5" id="an-pp-sub">≥18/24 msgs or ≥75% due</div>
+        </div>
+        <div class="card p-3.5">
+          <div class="text-xs text-[var(--muted-foreground)]">Receipt / Read Proxy</div>
+          <div class="text-2xl font-semibold font-mono tabular-nums mt-1" id="an-read-rate">—</div>
+          <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5" id="an-read-sub">0 verified of 0 sent</div>
+        </div>
+        <div class="card p-3.5">
+          <div class="text-xs text-[var(--muted-foreground)]">Privacy Coached</div>
+          <div class="text-2xl font-semibold font-mono tabular-nums mt-1" style="color:var(--success);" id="an-privacy-rate">—</div>
+          <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5" id="an-privacy-sub">lock-screen preview</div>
+        </div>
+        <div class="card p-3.5">
+          <div class="text-xs text-[var(--muted-foreground)]">Digital Exclusion Rate</div>
+          <div class="text-2xl font-semibold font-mono tabular-nums mt-1" id="an-dig-excl">—</div>
+          <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5" id="an-dig-sub">0 screened</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="card p-4 space-y-3"><h3 class="text-sm font-semibold">Dispatches by Modality</h3><div id="an-chart-mod" class="space-y-2.5 text-xs"></div></div>
+        <div class="card p-4 space-y-3"><h3 class="text-sm font-semibold">Arm A Roster by Language</h3><div id="an-chart-lang" class="space-y-2.5 text-xs"></div></div>
+        <div class="card p-4 space-y-3"><h3 class="text-sm font-semibold">Receipt / Read Proxy Breakdown</h3><div id="an-chart-receipt" class="space-y-2.5 text-xs"></div></div>
+        <div class="card p-4 space-y-3"><h3 class="text-sm font-semibold">CONSORT Exclusion Reasons</h3><div id="an-chart-consort" class="space-y-2.5 text-xs"></div></div>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW: SETTINGS ===================== -->
+    <section id="view-settings" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="card p-4 sm:p-5 space-y-3.5">
+          <h2 class="text-sm font-semibold">GMCH Nagpur Study Configuration</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label for="s-clinic" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Institution</label><input id="s-clinic" class="input-field text-xs" /></div>
+            <div><label for="s-pin" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">PIN Code</label><input id="s-pin" class="input-field font-mono text-xs" /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label for="s-guide" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Guide</label><input id="s-guide" class="input-field text-xs" /></div>
+            <div><label for="s-hod" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">HOD</label><input id="s-hod" class="input-field text-xs" /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div><label for="s-target" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Arm A Target</label><input id="s-target" type="number" min="1" class="input-field font-mono text-xs" /></div>
+            <div><label for="s-helpline" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Tele-MANAS</label><input id="s-helpline" class="input-field font-mono text-xs" /></div>
+            <div><label for="s-cooldown" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Batch Cooldown</label>
+              <select id="s-cooldown" class="input-field text-xs"><option value="0">Off</option><option value="5">5 sec</option><option value="10">10 sec</option><option value="15">15 sec</option></select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label for="s-cc" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Country Code</label><input id="s-cc" class="input-field font-mono text-xs" /></div>
+            <div><label for="s-purge-date" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Post-Trial PII Purge Date</label><input id="s-purge-date" type="date" class="input-field font-mono text-xs" /></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+            <button type="button" id="btn-save-settings" class="btn-primary text-xs font-medium px-4 py-2 rounded-lg">Save Settings</button>
+            <button type="button" id="btn-reset-demo" class="btn-ghost text-xs px-3 py-2 rounded-lg text-[var(--warning)]">Reset Demo Data</button>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Crisis Bounce Auto-Reply SOP -->
+          <div class="card p-4 sm:p-5 space-y-2.5">
+            <h2 class="text-sm font-semibold">WhatsApp Business Crisis Auto-Reply SOP</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Configure this as the Away/Auto-reply on your dedicated study SIM (addresses <code>critic to thesis.docx</code> unmonitored-reply liability):</p>
+            <textarea id="crisis-sop-text" rows="5" readonly class="input-field devanagari text-xs resize-y"></textarea>
+            <div class="flex justify-end"><button type="button" id="btn-copy-crisis-sop" class="btn-secondary text-xs font-medium px-3 py-1.5 rounded-lg">Copy Auto-Reply Text</button></div>
+          </div>
+
+          <!-- Supabase Multi-Device Cloud Sync & Auth -->
+          <div class="card p-4 sm:p-5 space-y-3" id="supabase-card">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold">Supabase Multi-Device Sync &amp; Auth</h2>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Live PostgreSQL sync across iPhone, Android, Mac &amp; Windows with RBAC (<code>dispatcher</code> vs. <code>assessor_blinded</code>).</p>
+              </div>
+              <span id="sb-status-badge" class="badge-soft text-[var(--muted-foreground)]">Disconnected</span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2">
+              <div>
+                <label for="sb-url" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Supabase Project URL</label>
+                <input id="sb-url" type="url" class="input-field font-mono text-xs" placeholder="https://your-project.supabase.co" />
+              </div>
+              <div>
+                <label for="sb-anon" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Anon / Publishable Key <span class="font-normal">(safe client-side key protected by RLS)</span></label>
+                <input id="sb-anon" type="password" autocomplete="off" class="input-field font-mono text-xs" placeholder="sb_publishable_... or eyJ..." />
+              </div>
+            </div>
+
+            <div id="sb-auth-form" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              <input id="sb-email" type="email" autocomplete="username" class="input-field text-xs" placeholder="Staff email" />
+              <input id="sb-password" type="password" autocomplete="current-password" class="input-field text-xs" placeholder="Password" />
+            </div>
+
+            <div id="sb-session-info" class="hidden text-xs px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--secondary)] flex flex-wrap items-center justify-between gap-2">
+              <span id="sb-user-text"></span>
+              <button type="button" id="btn-sb-signout" class="text-[var(--error)] hover:underline font-medium">Sign out</button>
+            </div>
+
+            <div id="sb-feedback" class="hidden text-xs px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--secondary)]"></div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-sb-signin" class="btn-primary text-xs font-medium px-3 py-1.5 rounded-lg">Save &amp; Sign In</button>
+              <button type="button" id="btn-sb-pull" class="btn-secondary text-xs font-medium px-3 py-1.5 rounded-lg">Sync Down (Pull)</button>
+              <button type="button" id="btn-sb-push" class="btn-secondary text-xs font-medium px-3 py-1.5 rounded-lg">Push Local → Cloud</button>
+            </div>
+
+            <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] cursor-pointer select-none">
+              <input id="sb-auto-sync" type="checkbox" class="accent-[var(--primary)]" checked />
+              <span>Auto-sync changes to Supabase while signed in</span>
+            </label>
+          </div>
+
+          <!-- Full Backup / Restore -->
+          <div class="card p-4 sm:p-5 space-y-3">
+            <h2 class="text-sm font-semibold">Backup, Restore &amp; Supplemental AI</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-backup-json" class="btn-primary text-xs font-medium px-3 py-2 rounded-lg">Export Backup (.json)</button>
+              <label class="btn-secondary text-xs font-medium px-3 py-2 rounded-lg cursor-pointer">
+                <span>Restore (.json)</span>
+                <input id="input-restore-json" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+              <button type="button" id="btn-download-html" class="btn-ghost text-xs px-2.5 py-2 rounded-lg">Download .html</button>
+            </div>
+            <p class="text-[11px] text-[var(--muted-foreground)]">
+              <strong>Note on Gemini / AI:</strong> For RCT fidelity, dispatches default strictly to your <strong>CVI-locked 24-message <code>Message_Bank</code></strong>. Any edited wording sets <code>Custom_Edit = Yes</code> in <code>Sent_Log</code>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== MODAL: EDIT DRAFT / PREVIEW ===================== -->
+  <div id="modal-draft" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="card w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-semibold" id="draft-title">Draft Preview</h3>
+          <p class="text-xs text-[var(--muted-foreground)]" id="draft-subtitle"></p>
+        </div>
+        <button type="button" data-close-modal="modal-draft" class="btn-ghost p-1.5 rounded-lg text-xs">✕</button>
+      </div>
+      <div id="draft-cg-switch" class="hidden flex items-center gap-2 text-xs"></div>
+      <textarea id="draft-textarea" rows="8" class="input-field devanagari text-sm resize-y"></textarea>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+        <span id="draft-edit-flag">Using locked Message_Bank text</span>
+        <button type="button" id="btn-draft-revert" class="text-[var(--link)] hover:underline font-medium">Revert to Raw Draft</button>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-draft-copy" class="btn-secondary text-xs px-3 py-2 rounded-lg">Copy</button>
+          <button type="button" id="btn-draft-listen" class="btn-ghost text-xs px-2.5 py-2 rounded-lg">Listen</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-draft-approve" class="btn-secondary text-xs font-medium px-3 py-2 rounded-lg">Save &amp; Approve</button>
+          <a id="btn-draft-wa" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary text-xs font-medium px-3.5 py-2 rounded-lg">Open WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: BATCH RUNNER ===================== -->
+  <div id="modal-batch" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="card w-full sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-semibold">HITL Batch Dispatch Runner</h3>
+          <p class="text-xs text-[var(--muted-foreground)]" id="batch-counter">1 of 1</p>
+        </div>
+        <button type="button" id="btn-close-batch" class="btn-ghost p-1.5 rounded-lg text-xs">✕</button>
+      </div>
+      <div class="bar-track"><div id="batch-progress-bar" class="bar-fill" style="width:0%;background:var(--success);"></div></div>
+      <div id="batch-meta" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
+      <textarea id="batch-textarea" rows="7" class="input-field devanagari text-sm resize-y"></textarea>
+      <div id="batch-cooldown-bar" class="hidden text-xs px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--secondary)] flex items-center justify-between">
+        <span id="batch-cooldown-text"></span>
+        <button type="button" id="btn-skip-cooldown" class="text-[var(--link)] hover:underline font-medium">Skip wait</button>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-batch-prev" class="btn-secondary text-xs px-2.5 py-2 rounded-lg">← Prev</button>
+          <button type="button" id="btn-batch-skip" class="btn-ghost text-xs px-2.5 py-2 rounded-lg">Skip</button>
+          <button type="button" id="btn-batch-listen" class="btn-ghost text-xs px-2.5 py-2 rounded-lg">Listen</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-batch-mark-next" class="btn-secondary text-xs font-medium px-3 py-2 rounded-lg">Log Sent &amp; Next →</button>
+          <a id="btn-batch-wa" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary text-xs font-medium px-3.5 py-2 rounded-lg">Open WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: FULL PATIENT FORM ===================== -->
+  <div id="modal-patient" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <form id="form-patient" class="card w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm font-semibold" id="patient-modal-title">Add Arm A Participant</h3>
+        <button type="button" data-close-modal="modal-patient" class="btn-ghost p-1.5 rounded-lg text-xs">✕</button>
+      </div>
+      <input type="hidden" id="pf-id" />
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div><label for="pf-study-id" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Study ID *</label><input id="pf-study-id" required class="input-field font-mono text-xs" placeholder="ADS-06" /></div>
+        <div class="sm:col-span-2"><label for="pf-name" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Patient Name *</label><input id="pf-name" required class="input-field text-xs" /></div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div><label for="pf-phone" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Mobile *</label><input id="pf-phone" required class="input-field font-mono text-xs" /></div>
+        <div><label for="pf-lang" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Language</label>
+          <select id="pf-lang" class="input-field text-xs"><option value="Marathi">Marathi</option><option value="Hindi">Hindi</option><option value="English">English</option><option value="Marathi+Hindi">Marathi + Hindi</option></select>
+        </div>
+        <div><label for="pf-enroll" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Enrollment Date</label><input id="pf-enroll" type="date" class="input-field font-mono text-xs" /></div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div><label for="pf-last-msg" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Last Sent Msg # (0–24)</label><input id="pf-last-msg" type="number" min="0" max="24" class="input-field font-mono text-xs" /></div>
+        <div><label for="pf-followup" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Next OPD Date</label><input id="pf-followup" type="date" class="input-field font-mono text-xs" /></div>
+        <div><label for="pf-sober" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Sober Since</label><input id="pf-sober" type="date" class="input-field font-mono text-xs" /></div>
+      </div>
+
+      <div class="pt-2 border-t border-[var(--border)] space-y-2">
+        <div class="text-xs font-medium">Enrollment Privacy &amp; Ethics Checklist (DPDP / IEC)</div>
+        <div class="space-y-1.5 text-xs text-[var(--muted-foreground)]">
+          <label class="flex items-center gap-2 cursor-pointer"><input id="pf-msg-consent" type="checkbox" class="accent-[var(--primary)]" checked /><span>Written informed consent for twice-weekly WhatsApp messages.</span></label>
+          <label class="flex items-center gap-2 cursor-pointer"><input id="pf-privacy-coached" type="checkbox" class="accent-[var(--primary)]" /><span>Lock-screen preview privacy coached (shared-phone stigma mitigation).</span></label>
+          <label class="flex items-center gap-2 cursor-pointer"><input id="pf-crisis-explained" type="checkbox" class="accent-[var(--primary)]" /><span>Explained one-way boundary + Tele-MANAS (14416) / GMCH Casualty.</span></label>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-[var(--border)] space-y-2">
+        <div class="text-xs font-medium">Caregiver Backup Contact (optional)</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="pf-cg-name" class="input-field text-xs" placeholder="Caregiver name" />
+          <input id="pf-cg-phone" class="input-field font-mono text-xs" placeholder="Caregiver mobile" />
+        </div>
+        <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] cursor-pointer"><input id="pf-cg-consent" type="checkbox" class="accent-[var(--primary)]" /><span>Explicit caregiver messaging consent recorded.</span></label>
+      </div>
+
+      <input id="pf-notes" class="input-field text-xs" placeholder="Notes (optional)" />
+      <div class="flex flex-wrap items-center gap-4 text-xs text-[var(--muted-foreground)]">
+        <label class="flex items-center gap-2 cursor-pointer"><input id="pf-active" type="checkbox" class="accent-[var(--primary)]" checked /><span>Active</span></label>
+        <label class="flex items-center gap-2 cursor-pointer"><input id="pf-opted-out" type="checkbox" class="accent-[var(--error)]" /><span class="text-[var(--error)] font-medium">Opted out (STOP / थांबा / रोकें)</span></label>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-[var(--border)]">
+        <button type="button" data-close-modal="modal-patient" class="btn-secondary text-xs px-3 py-2 rounded-lg">Cancel</button>
+        <button type="submit" class="btn-primary text-xs font-medium px-4 py-2 rounded-lg">Save Participant</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ===================== MODAL: BULK IMPORT ===================== -->
+  <div id="modal-import" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="card w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm font-semibold">Bulk Import Arm A Participants</h3>
+        <button type="button" data-close-modal="modal-import" class="btn-ghost p-1.5 rounded-lg text-xs">✕</button>
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)]">One line per participant: <code>Name, Mobile, Language, EnrollmentDate</code> (optional <code>ADS-XX</code> prefix). Duplicates skipped.</p>
+      <textarea id="import-raw" rows="6" class="input-field font-mono text-xs resize-y" placeholder="ADS-06, Rohan Kulkarni, 9800000011, Marathi, 2027-01-01&#10;Meena Jadhav, 9800000012, Hindi"></textarea>
+      <div id="import-preview" class="text-xs text-[var(--muted-foreground)]"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-[var(--border)]">
+        <button type="button" data-close-modal="modal-import" class="btn-secondary text-xs px-3 py-2 rounded-lg">Cancel</button>
+        <button type="button" id="btn-confirm-import" class="btn-primary text-xs font-medium px-4 py-2 rounded-lg">Import</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 pointer-events-none px-3 max-w-sm w-full"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "ads_rct_gmch_v2";
+      const MILESTONES = [365, 180, 90, 60, 30, 14, 7];
+
+      const MESSAGE_BANK_24 = [
+  {
+    "id": "mb1",
+    "msgNo": 1,
+    "week": 1,
+    "phase": "Weeks 1-2: Engagement & MET",
+    "theme": "MET",
+    "targetStage": "Contemplation / Preparation",
+    "label": "Empathy & Alliance",
+    "sourceBook": "Yalom (2013) The Gift of Therapy",
+    "en": "Starting recovery takes real courage, and our hospital OPD is glad to walk with you. Small daily steps matter more than perfection. This is a one-way support message; please attend your OPD follow-up.",
+    "mr": "बरे होण्याची सुरुवात करायला खऱ्या धैर्याची गरज असते आणि आमची हॉस्पिटल ओपीडी तुमच्या सोबत आहे. रोजची लहान पावले जास्त महत्त्वाची असतात. हा एकतर्फी सपोर्ट मेसेज आहे; ओपीडी भेटीला नक्की या.",
+    "hi": "ठीक होने की शुरुआत करने के लिए सच में हिम्मत चाहिए और हमारी अस्पताल ओपीडी आपके साथ है। रोज के छोटे कदम सबसे ज्यादा मायने रखते हैं। यह एकतरफा सपोर्ट मैसेज है; अपनी ओपीडी विजिट पर जरूर आएं।",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "Simplified Marathi register; OPD framing; one-way boundary",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  },
+  {
+    "id": "mb2",
+    "msgNo": 2,
+    "week": 1,
+    "phase": "Weeks 1-2: Engagement & MET",
+    "theme": "MET",
+    "targetStage": "Contemplation / Preparation",
+    "label": "Decisional Balance (Pros & Cons)",
+    "sourceBook": "IPS CPG SUD Guidelines (2015)",
+    "en": "Having mixed feelings about stopping alcohol is completely normal. Today, note one good thing in your life that staying alcohol-free protects. Remembering your reasons helps on tough days.",
+    "mr": "दारू सोडण्याबद्दल मनात मिश्र भावना येणे स्वाभाविक आहे. आज विचार करा की दारूपासून दूर राहिल्याने तुमच्या आयुष्यातील कोणती एक चांगली गोष्ट सुरक्षित राहते. कठीण दिवसांत ही कारणे मदत करतात.",
+    "hi": "शराब छोड़ने को लेकर मन में मिले-जुले ख्याल आना सामान्य है। आज सोचें कि शराब से दूर रहने से आपके जीवन की कौन सी एक अच्छी बात सुरक्षित रहती है। मुश्किल दिनों में ये वजहें मदद करती हैं।",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "Non-judgmental; trimmed for URL safety",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  },
+  {
+    "id": "mb3",
+    "msgNo": 3,
+    "week": 2,
+    "phase": "Weeks 1-2: Engagement & MET",
+    "theme": "MET",
+    "targetStage": "Contemplation / Preparation",
+    "label": "Self-Efficacy",
+    "sourceBook": "Oxford Handbook of Addiction Medicine (3rd ed., 2024)",
+    "en": "You have handled difficult changes in your life before. Trust your ability to get through one day at a time without alcohol. Every alcohol-free day builds strength for tomorrow.",
+    "mr": "तुम्ही यापूर्वीही आयुष्यात अनेक कठीण बदल केले आहेत. आजचा एक दिवस दारूशिवाय काढण्याच्या तुमच्या क्षमतेवर विश्वास ठेवा. प्रत्येक व्यसनमुक्त दिवस उद्यासाठी तुमची ताकद वाढवतो.",
+    "hi": "आपने पहले भी अपनी ज़िंदगी में कई मुश्किल बदलाव किए हैं। एक दिन बिना शराब के बिताने की अपनी क्षमता पर भरोसा रखें। नशे से दूर हर दिन कल के लिए आपकी ताकत बढ़ाता है।",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "Emphasize autonomy; standardized Hindi nukta",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  },
+  {
+    "id": "mb4",
+    "msgNo": 4,
+    "week": 2,
+    "phase": "Weeks 1-2: Engagement & MET",
+    "theme": "MET",
+    "targetStage": "Contemplation / Preparation",
+    "label": "Discrepancy & Values",
+    "sourceBook": "APA Textbook of SUD Treatment (6th ed., 2021)",
+    "en": "Think about the person you want to be for yourself and your family. Alcohol pulls you away from your health and goals. Choosing recovery today brings you closer to the life you value.",
+    "mr": "तुम्हाला स्वतःसाठी आणि कुटुंबासाठी कसा माणूस बनायचे आहे ते ठरवा. दारू तुम्हाला आरोग्य आणि ध्येयांपासून दूर नेते. आज बरे होण्याचा मार्ग निवडल्यास तुम्ही तुमच्या खऱ्या आयुष्याच्या जवळ जाता.",
+    "hi": "सोचें कि आप खुद के लिए और परिवार के लिए कैसा इंसान बनना चाहते हैं। शराब हमें सेहत और असली लक्ष्यों से दूर ले जाती है। आज ठीक होने का रास्ता चुनना आपको मनचाही ज़िंदगी के करीब लाता है।",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "Align with values; trimmed MR URL length",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  },
+  {
+    "id": "mb5",
+    "msgNo": 5,
+    "week": 3,
+    "phase": "Weeks 3-6: CBT & Relapse Prevention",
+    "theme": "CBT",
+    "targetStage": "Action",
+    "label": "Identifying Triggers",
+    "sourceBook": "Liese & Beck (2022) CBT of Addictive Disorders",
+    "en": "Cravings rarely appear out of nowhere. Notice today which places, people, or moods make you think about drinking. Knowing what triggers your urge is the first step to staying safe.",
+    "mr": "दारूची तीव्र इच्छा अचानक येत नाही. कोणत्या जागा, माणसे किंवा भावनांमुळे आज दारूची आठवण येते ते ओळखा. इच्छा वाढवणाऱ्या या गोष्टी जाणून घेणे हे सुरक्षित राहण्याचे पहिले पाऊल आहे.",
+    "hi": "शराब पीने की तलब अचानक नहीं आती। आज ध्यान दें कि किन जगहों, लोगों या मूड से शराब का ख्याल आता है। तलब बढ़ाने वाली इन वजहों को पहचानना सुरक्षित रहने का पहला कदम है।",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "Replaced English loanword 'triggers' in MR/HI",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  },
+  {
+    "id": "mb6",
+    "msgNo": 6,
+    "week": 3,
+    "phase": "Weeks 3-6: CBT & Relapse Prevention",
+    "theme": "CBT",
+    "targetStage": "Action",
+    "label": "Craving Wave / Urge Surfing",
+    "sourceBook": "Liese & Beck (2022) CBT of Addictive Disorders",
+    "en": "A craving feels strong like a wave, but it does not last forever. Most urges peak and fade within 15 to 20 minutes. Pause, breathe slowly, and wait out the wave without acting on it.",
+    "mr": "दारूची इच्छा लाटेसारखी जोरदार वाटते, पण ती कायम टिकत नाही. बहुतेक इच्छा 15 ते 20 मिनिटांत वाढून शांत होतात. थोडे थांबा, दीर्घ श्वास घ्या आणि कृती न करता ही लाट ओसरू द्या.",
+    "hi": "शराब की तलब लहर की तरह तेज लगती है, लेकिन हमेशा नहीं रहती। ज्यादातर तलब 15 से 20 मिनट में बढ़कर कम हो जाती है। थोड़ा रुकें, गहरी सांस लें और बिना कुछ किए इस लहर को गुजरने दें।",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "Arabic numerals standardized; zero jargon",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  },
+  {
+    "id": "mb7",
+    "msgNo": 7,
+    "week": 4,
+    "phase": "Weeks 3-6: CBT & Relapse Prevention",
+    "theme": "CBT",
+    "targetStage": "Action",
+    "label": "Unhelpful Thoughts",
+    "sourceBook": "Therapist Guide to Brief CBT (VA MIRECC, 2021)",
+    "en": "Watch out for thoughts like \"just a little drink will not hurt.\" Such quick thoughts often pull people back to heavy drinking. Pause and ask yourself: what usually happens after the first drink?",
+    "mr": "\"थोडीशीच दारू घेतल्याने काय होणार\" अशा विचारांकडे लक्ष द्या. असे अचानक येणारे विचार पुन्हा जास्त पिण्याकडे ओढतात. थोडे थांबा आणि स्वतःला विचारा: पहिल्या घोटानंतर सहसा काय होते?",
+    "hi": "\"थोड़ी सी शराब से क्या फर्क पड़ेगा\" जैसे विचारों पर ध्यान दें। ऐसे विचार फिर से ज्यादा पीने की तरफ खींचते हैं। थोड़ा रुकें और खुद से पूछें: पहले घूंट के बाद आमतौर पर क्या होता है?",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "Broadened from 'peg' to inclusive alcohol phrasing",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  },
+  {
+    "id": "mb8",
+    "msgNo": 8,
+    "week": 4,
+    "phase": "Weeks 3-6: CBT & Relapse Prevention",
+    "theme": "CBT",
+    "targetStage": "Action",
+    "label": "Healthy Distraction & Delay",
+    "sourceBook": "MGH Handbook of CBT (2nd ed., 2023)",
+    "en": "When an urge hits, use the delay rule: wait 15 minutes before doing anything. Drink a glass of water, take a short walk, or call someone you trust. Changing your action helps calm your mind.",
+    "mr": "इच्छा तीव्र झाल्यावर 15 मिनिटे थांबण्याचा नियम वापरा. एक ग्लास पाणी प्या, थोडे चालून या किंवा जवळच्या व्यक्तीला फोन करा. तुमची कृती बदलल्याने मनही शांत होते.",
+    "hi": "जब तलब लगे, तो 15 मिनट रुकने का नियम अपनाएं। एक गिलास पानी पिएं, थोड़ा टहल आएं या किसी भरोसेमंद को फोन करें। अपना काम बदलने से मन भी शांत होने लगता है।",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "Practical micro-skill; Arabic numerals",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  },
+  {
+    "id": "mb9",
+    "msgNo": 9,
+    "week": 5,
+    "phase": "Weeks 3-6: CBT & Relapse Prevention",
+    "theme": "CBT",
+    "targetStage": "Action",
+    "label": "High-Risk Situations",
+    "sourceBook": "ASAM Essentials of Addiction Medicine (4th ed., 2026)",
+    "en": "Planning ahead protects your recovery. If you must pass a liquor shop or attend a gathering where people drink, decide your exit plan beforehand. Being prepared lowers stress.",
+    "mr": "आधीच नियोजन केल्याने तुमचे आरोग्य सुरक्षित राहते. दारूच्या दुकानासमोरून किंवा दारू पिणाऱ्यांच्या कार्यक्रमात जावे लागल्यास आधीच बाहेर पडण्याची योजना ठरवा. तयारीने ताण कमी होतो.",
+    "hi": "पहले से तैयारी रखना आपके ठीक होने की रक्षा करता है। अगर शराब की दुकान के पास से गुजरना हो या ऐसे कार्यक्रम में जाना हो जहाँ लोग पीते हों, तो निकलने का तरीका पहले तय कर लें। तैयारी तनाव घटाती है।",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "Added year (2026); replaced urban 'party' in MR",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  },
+  {
+    "id": "mb10",
+    "msgNo": 10,
+    "week": 5,
+    "phase": "Weeks 3-6: CBT & Relapse Prevention",
+    "theme": "CBT",
+    "targetStage": "Action",
+    "label": "Refusal Skills",
+    "sourceBook": "Therapist Guide to Brief CBT (VA MIRECC, 2021)",
+    "en": "Saying no to friends feels awkward at first, but practice makes it easier. Keep it short and firm: \"No thanks, I have stopped drinking for my health.\" You do not owe anyone a long explanation.",
+    "mr": "मित्रांना नाही म्हणणे सुरुवातीला अवघड वाटते, पण सरावाने सोपे होते. ठामपणे सांगा: \"नको धन्यवाद, तब्येतीसाठी मी दारू बंद केली आहे.\" कोणालाही मोठे स्पष्टीकरण देण्याची गरज नाही.",
+    "hi": "दोस्तों को मना करना पहले अजीब लगता है, पर अभ्यास से आसान हो जाता है। साफ और पक्का बोलें: \"नहीं शुक्रिया, मैंने सेहत के लिए पीना छोड़ दिया है।\" किसी को लंबी सफाई देने की जरूरत नहीं।",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "Fixed abstinence-consistent refusal phrasing",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  },
+  {
+    "id": "mb11",
+    "msgNo": 11,
+    "week": 6,
+    "phase": "Weeks 3-6: CBT & Relapse Prevention",
+    "theme": "CBT",
+    "targetStage": "Action",
+    "label": "Managing Stress Without Alcohol (HALT)",
+    "sourceBook": "MGH Handbook of CBT (2nd ed., 2023)",
+    "en": "Hunger, anger, loneliness, and tiredness often trigger urges to drink. Check in today: have you eaten on time, rested well, and spoken to someone you trust? Basic self-care calms cravings.",
+    "mr": "भूक, राग, एकटेपणा आणि थकवा अनेकदा दारूची इच्छा वाढवतात. आज स्वतःला तपासा: वेळेवर जेवलात का, विश्रांती घेतली का आणि विश्वासू व्यक्तीशी बोललात का? मूलभूत काळजीने इच्छा शांत होतात.",
+    "hi": "भूख, गुस्सा, अकेलापन और थकान अक्सर पीने की तलब बढ़ाते हैं। आज खुद से पूछें: क्या आपने समय पर खाना खाया, आराम किया और भरोसेमंद इंसान से बात की? बुनियादी देखभाल तलब शांत करती है।",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "Added missing 'Hunger' so HALT is complete",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  },
+  {
+    "id": "mb12",
+    "msgNo": 12,
+    "week": 6,
+    "phase": "Weeks 3-6: CBT & Relapse Prevention",
+    "theme": "CBT",
+    "targetStage": "Action",
+    "label": "Problem Solving",
+    "sourceBook": "Liese & Beck (2022) CBT of Addictive Disorders",
+    "en": "Drinking never solves a problem; it only delays it and adds new ones. Pick one small worry today and think of two healthy ways to handle it. One small step brings control back.",
+    "mr": "दारू प्यायल्याने समस्या सुटत नाही; उलट नवीन अडचणी वाढतात. आज तुम्हाला त्रास देणारी एक लहान गोष्ट निवडा आणि ती सोडवण्याचे दोन चांगले मार्ग शोधा. एका लहान कृतीने आत्मविश्वास परत येतो.",
+    "hi": "पीने से कोई परेशानी खत्म नहीं होती; बल्कि नई समस्याएं बढ़ जाती हैं। आज अपने मन की एक छोटी चिंता चुनें और उसे संभालने के दो सही तरीके सोचें। एक छोटा कदम आपको फिर से काबू देता है।",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "Actionable coping prompt",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  },
+  {
+    "id": "mb13",
+    "msgNo": 13,
+    "week": 7,
+    "phase": "Weeks 7-9: 12-Step & Support Systems",
+    "theme": "12-Step",
+    "targetStage": "Action",
+    "label": "Acceptance & Seeking Support",
+    "sourceBook": "AA Twelve Steps and Twelve Traditions (2002)",
+    "en": "You do not have to fight alcohol alone. Accepting that alcohol became hard to control is not weakness; it opens the door to real support and recovery. Reach out whenever you need help.",
+    "mr": "तुम्हाला ही लढाई एकट्याने लढण्याची गरज नाही. दारू नियंत्रणाबाहेर गेली होती हे मान्य करणे कमकुवतपणा नाही; ती मदत घेऊन बरे होण्याची खरी सुरुवात आहे. गरज वाटल्यास नक्की मदत मागा.",
+    "hi": "आपको यह लड़ाई अकेले लड़ने की जरूरत नहीं है। यह मानना कि शराब काबू से बाहर हो गई थी, कमजोरी नहीं है; यही सहारा लेकर ठीक होने की असली शुरुआत है। जरूरत पड़ने पर मदद जरूर मांगें।",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "Balanced Step-1 acceptance with help-seeking",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  },
+  {
+    "id": "mb14",
+    "msgNo": 14,
+    "week": 7,
+    "phase": "Weeks 7-9: 12-Step & Support Systems",
+    "theme": "12-Step",
+    "targetStage": "Action",
+    "label": "One Day at a Time",
+    "sourceBook": "AA Twelve Steps and Twelve Traditions (2002)",
+    "en": "Thinking about staying sober forever can feel heavy. Focus only on today. Getting through the next 24 hours without alcohol is a complete victory on its own.",
+    "mr": "आयुष्यभर दारू सोडण्याचा विचार करणे कठीण वाटू शकते. फक्त आजच्या दिवसावर लक्ष द्या. पुढील 24 तास दारूशिवाय काढणे हाच स्वतःमध्ये एक मोठा विजय आहे.",
+    "hi": "पूरी ज़िंदगी शराब से दूर रहने का सोचना भारी लग सकता है। सिर्फ आज के दिन पर ध्यान दें। अगले 24 घंटे बिना शराब के गुजारना अपने आप में एक पूरी जीत है।",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "Arabic numerals; consistent Hindi nukta",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  },
+  {
+    "id": "mb15",
+    "msgNo": 15,
+    "week": 8,
+    "phase": "Weeks 7-9: 12-Step & Support Systems",
+    "theme": "12-Step",
+    "targetStage": "Action",
+    "label": "Sober Social Network & Fellowship",
+    "sourceBook": "ASAM Principles of Addiction Medicine (6th ed., 2019)",
+    "en": "Spend time with people who respect your recovery. Even a brief chat with a supportive friend, family member, or recovery group protects you from isolation. Choose company that supports your health.",
+    "mr": "जे लोक तुमच्या बरे होण्याचा आदर करतात त्यांच्यासोबत वेळ घालवा. मित्र, कुटुंब किंवा सपोर्ट ग्रुपशी थोडे बोलणेही एकटेपणापासून वाचवते. तुमच्या आरोग्याला साथ देणारी संगत निवडा.",
+    "hi": "ऐसे लोगों के साथ समय बिताएं जो आपके ठीक होने की इज्जत करते हैं। दोस्त, परिवार या सपोर्ट ग्रुप से थोड़ी बात भी अकेलेपन से बचाती है। ऐसी संगत चुनें जो आपकी सेहत का साथ दे।",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "Aligned with fellowship/peer-support pillar",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  },
+  {
+    "id": "mb16",
+    "msgNo": 16,
+    "week": 8,
+    "phase": "Weeks 7-9: 12-Step & Support Systems",
+    "theme": "CBT",
+    "targetStage": "Action",
+    "label": "Daily Routine & Behavioral Activation",
+    "sourceBook": "Oxford Handbook of Addiction Medicine (3rd ed., 2024)",
+    "en": "Empty, unstructured hours invite old habits back. Keep a simple routine for meals, work, rest, and one enjoyable alcohol-free activity daily. Steady routine brings calm to recovery.",
+    "mr": "रिकामा वेळ जुन्या सवयींना पुन्हा आमंत्रण देतो. जेवण, काम, विश्रांती आणि दिवसातून एका आवडत्या कामाचे साधे वेळापत्रक ठेवा. नियमित दिनचर्येमुळे मनाला शांतता मिळते.",
+    "hi": "खाली और बिना नियम का समय पुरानी आदतों को बुलाता है। खाने, काम, आराम और दिन में एक मनपसंद काम का आसान समय तय रखें। नियमित दिनचर्या मन को शांत रखती है।",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "Fixed modality to CBT; restored 'enjoyable' in MR/HI",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  },
+  {
+    "id": "mb17",
+    "msgNo": 17,
+    "week": 9,
+    "phase": "Weeks 7-9: 12-Step & Support Systems",
+    "theme": "Maintenance",
+    "targetStage": "Action",
+    "label": "Medication & OPD Follow-Up Adherence",
+    "sourceBook": "IPS CPG SUD Guidelines (2015); De Sousa (2019)",
+    "en": "Recovery works best when medical care and daily habits go together. Take your prescribed medicines regularly and bring any questions to your next OPD visit. Never stop medicines without asking your doctor.",
+    "mr": "औषधोपचार आणि चांगल्या सवयी एकत्र आल्यास बरे होणे सोपे होते. डॉक्टरांनी दिलेली औषधे नियमित घ्या आणि काही शंका असल्यास ओपीडी भेटीत विचारा. डॉक्टरांना विचारल्याशिवाय औषधे बंद करू नका.",
+    "hi": "जब दवा और रोज की अच्छी आदतें साथ चलती हैं, तो ठीक होना आसान होता है। डॉक्टर की बताई दवाइयां नियमित लें और कोई सवाल हो तो अगली ओपीडी विजिट में पूछें। बिना पूछे दवा बंद न करें।",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "Broadened citation; no specific drug named",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  },
+  {
+    "id": "mb18",
+    "msgNo": 18,
+    "week": 9,
+    "phase": "Weeks 7-9: 12-Step & Support Systems",
+    "theme": "12-Step",
+    "targetStage": "Action",
+    "label": "Daily Self-Reflection & Honesty",
+    "sourceBook": "AA Twelve Steps and Twelve Traditions (2002)",
+    "en": "Honest reflection helps you grow stronger. At the end of today, note one thing you handled well and one thing you want to handle better tomorrow. Progress grows gently, day by day.",
+    "mr": "स्वतःशी प्रामाणिक राहून विचार केल्याने मन मजबूत होते. आज दिवसअखेर तुम्ही चांगली हाताळलेली एक गोष्ट आणि उद्या सुधारण्याची एक गोष्ट लक्षात ठेवा. प्रगती हळूहळू रोज घडते.",
+    "hi": "ईमानदारी से खुद को देखना आपको मजबूत बनाता है। आज दिन के अंत में एक ऐसी बात सोचें जो आपने अच्छी संभाली और एक बात जिसे कल बेहतर करना चाहते हैं। तरक्की धीरे-धीरे हर दिन होती है।",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "Simplified Sanskritized Marathi; non-guilt tone",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  },
+  {
+    "id": "mb19",
+    "msgNo": 19,
+    "week": 10,
+    "phase": "Weeks 10-12: Family & Maintenance",
+    "theme": "Family",
+    "targetStage": "Maintenance",
+    "label": "Repairing Family Trust Gradually",
+    "sourceBook": "APA Textbook of SUD Treatment (6th ed., 2021)",
+    "en": "Family trust takes time to rebuild after alcohol has caused hurt. Consistent sober actions speak louder than promises. Keep showing up calmly and honestly, one day at a time.",
+    "mr": "दारूमुळे दुःख झाल्यानंतर कुटुंबाचा विश्वास पुन्हा तयार व्हायला वेळ लागतो. आश्वासनांपेक्षा तुमचे रोजचे व्यसनमुक्त वागणे जास्त बोलते. शांतपणे आणि प्रामाणिकपणे रोज पुढे जात राहा.",
+    "hi": "शराब से हुए नुकसान के बाद परिवार का भरोसा दोबारा बनने में समय लगता है। सिर्फ वादों से ज्यादा आपका रोज नशे से दूर रहना मायने रखता है। शांति और ईमानदारी से हर दिन आगे बढ़ते रहें।",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "Family-inclusive tone",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  },
+  {
+    "id": "mb20",
+    "msgNo": 20,
+    "week": 10,
+    "phase": "Weeks 10-12: Family & Maintenance",
+    "theme": "Family",
+    "targetStage": "Maintenance",
+    "label": "Healthy Communication at Home",
+    "sourceBook": "IPS CPG SUD Guidelines (2015)",
+    "en": "When disagreements happen at home, pause before reacting. Listening calmly and sharing your feelings without anger protects both your family bond and your sobriety. You can always talk again later.",
+    "mr": "घरात मतभेद झाल्यास लगेच प्रतिक्रिया देण्यापूर्वी थोडे थांबा. शांतपणे ऐकून रागाशिवाय बोलल्यास तुमची नाती आणि व्यसनमुक्ती दोन्ही सुरक्षित राहतात. गरज असल्यास नंतर पुन्हा बोलता येते.",
+    "hi": "घर में अनबन हो जाए, तो तुरंत जवाब देने से पहले थोड़ा रुकें। शांति से सुनना और बिना गुस्से के अपनी बात कहना आपके रिश्तों और नशे से दूर रहने दोनों की रक्षा करता है। बाद में फिर बात की जा सकती है।",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "Fixed Phase label; replaced 'recovery' loanword in HI",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  },
+  {
+    "id": "mb21",
+    "msgNo": 21,
+    "week": 11,
+    "phase": "Weeks 10-12: Family & Maintenance",
+    "theme": "Maintenance",
+    "targetStage": "Maintenance",
+    "label": "Slip vs. Relapse Mindset",
+    "sourceBook": "Liese & Beck (2022) CBT of Addictive Disorders",
+    "en": "If a slip ever happens, do not let shame stop you from returning to care. One slip does not erase all your hard work. Visit our hospital OPD early so we can help you get back on track.",
+    "mr": "कधी चुकून दारू प्यायली गेली, तर लाजेपोटी उपचार सोडू नका. एका चुकीमुळे तुमची आतापर्यंतची मेहनत वाया जात नाही. पुन्हा योग्य मार्गावर येण्यासाठी लवकर हॉस्पिटल ओपीडीला भेट द्या.",
+    "hi": "अगर कभी गलती से पी भी जाएं, तो शर्म की वजह से इलाज न छोड़ें। एक गलती आपकी अब तक की मेहनत को खत्म नहीं करती। फिर से सही रास्ते पर लौटने के लिए जल्दी अस्पताल ओपीडी में आएं।",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "Fixed MR typo (चुकून); OPD retention framing",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  },
+  {
+    "id": "mb22",
+    "msgNo": 22,
+    "week": 11,
+    "phase": "Weeks 10-12: Family & Maintenance",
+    "theme": "Family",
+    "targetStage": "Maintenance",
+    "label": "Celebrating Milestones & Home Calm",
+    "sourceBook": "Digital Therapeutics for Mental Health and Addiction (2023)",
+    "en": "Look back at how far you have come over these weeks. Every sober morning, saved rupee, and calmer evening with your family is real progress. Acknowledge your hard work today.",
+    "mr": "गेल्या काही आठवड्यांत तुम्ही किती पुढे आला आहात ते पहा. प्रत्येक व्यसनमुक्त सकाळ, वाचलेला पैसा आणि कुटुंबासोबतची शांत संध्याकाळ ही खरी प्रगती आहे. आज तुमच्या मेहनतीची दाद घ्या.",
+    "hi": "पीछे मुड़कर देखें कि इन हफ्तों में आप कितनी दूर आ गए हैं। नशे से दूर हर सुबह, बचा हुआ रुपया और परिवार के साथ शांत शाम आपकी असली तरक्की है। आज अपनी मेहनत को खुद सराहें।",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "Reinforces family gains & positive reinforcement",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  },
+  {
+    "id": "mb23",
+    "msgNo": 23,
+    "week": 12,
+    "phase": "Weeks 10-12: Family & Maintenance",
+    "theme": "Maintenance",
+    "targetStage": "Maintenance",
+    "label": "Building Long-Term Chronic-Care Habits",
+    "sourceBook": "ASAM Principles of Addiction Medicine (6th ed., 2019)",
+    "en": "Staying alcohol-free is a daily health habit, just like managing BP or sugar. Keep using the coping skills that worked best for you. Staying connected with care protects your progress.",
+    "mr": "निरोगी राहणे ही बीपी किंवा शुगर सांभाळण्यासारखीच रोजची सवय आहे. तुम्हाला उपयोगी पडलेली कौशल्ये वापरत राहा. उपचारांशी आणि आधार देणाऱ्यांशी जोडलेले राहिल्याने प्रगती टिकते.",
+    "hi": "स्वस्थ रहना ब्लड प्रेशर या शुगर का ध्यान रखने जैसी रोज की आदत है। वे तरीके अपनाते रहें जो आपके काम आए। इलाज और अपनों के सहारे से जुड़े रहने पर आपकी तरक्की बनी रहती है।",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "3 sentences; everyday BP/sugar register in MR",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  },
+  {
+    "id": "mb24",
+    "msgNo": 24,
+    "week": 12,
+    "phase": "Weeks 10-12: Family & Maintenance",
+    "theme": "Maintenance",
+    "targetStage": "Maintenance",
+    "label": "Closing & Month-3 Follow-Up",
+    "sourceBook": "Yalom (2013) The Gift of Therapy",
+    "en": "Congratulations on completing 12 weeks of support messages. Our hospital OPD doors remain open whenever you need care. We look forward to seeing you at your Month 3 follow-up visit.",
+    "mr": "12 आठवड्यांचे सपोर्ट मेसेजेस पूर्ण केल्याबद्दल अभिनंदन. तुम्हाला गरज वाटेल तेव्हा आमची हॉस्पिटल ओपीडी नेहमी खुली आहे. तुमच्या 3 महिन्यांच्या ओपीडी भेटीची आम्ही वाट पाहत आहोत.",
+    "hi": "12 हफ्तों के सपोर्ट मैसेज पूरे करने के लिए आपको बधाई। जब भी सहारे की जरूरत हो, हमारी अस्पताल ओपीडी हमेशा खुली है। हमें आपकी 3 महीने की ओपीडी विजिट का इंतजार रहेगा।",
+    "approvalStatus": "Pending Review",
+    "reviewNotes": "Arabic numerals (12, 3); OPD framing; trimmed URL",
+    "culturalAdaptation": "Yes",
+    "supplemental": false
+  }
+];
+
+      const SUPPLEMENTAL_TEMPLATES = [
+        { id: "sup1", msgNo: null, week: 0, phase: "Supplemental: Overdue", theme: "Overdue", targetStage: "Re-engagement", label: "We missed you (gentle)", sourceBook: "Supplemental SOP", en: "We missed seeing you at the GMCH Nagpur OPD. If you missed your visit, please do not worry or feel shy. We are here to support you—please come back soon.", mr: "आम्हाला जीएमसीएच नागपूर ओपीडीमध्ये तुमची आठवण आली. काही कारणास्तव भेट चुकली असेल तर अजिबात संकोच करू नका. आम्ही तुमच्या मदतीसाठी येथे आहोत—लवकरच पुन्हा भेटायला या.", hi: "हमें जीएमसीएच नागपुर ओपीडी में आपकी याद आई। अगर किसी वजह से मुलाक़ात छूट गई है, तो बिल्कुल संकोच न करें। हम आपकी मदद के लिए यहाँ हैं—जल्द ही फिर मिलें।", approvalStatus: "Supplemental", reviewNotes: "Optional overdue follow-up nudge (outside core 24-message RCT bank)", culturalAdaptation: "Yes", supplemental: true },
+        { id: "sup2", msgNo: null, week: 0, phase: "Supplemental: Overdue", theme: "Overdue", targetStage: "Re-engagement", label: "Fresh start anytime", sourceBook: "Supplemental SOP", en: "Even if you paused for a while, you can always start again today. Please visit the OPD to continue your tablets and care. We are here whenever you are ready.", mr: "प्रवास मध्ये थांबला तरी आज पुन्हा सुरू करता येतो. तुमच्या गोळ्या आणि तपासणी सुरू ठेवण्यासाठी ओपीडीमध्ये नक्की या. आम्ही तुमच्या सोबत आहोत.", hi: "अगर सफ़र बीच में रुक गया हो, तो भी आज नई शुरुआत कर सकते हैं। अपनी दवाइयाँ और देखभाल जारी रखने के लिए ओपीडी ज़रूर आएँ। हम आपके साथ हैं।", approvalStatus: "Supplemental", reviewNotes: "Optional overdue follow-up nudge", culturalAdaptation: "Yes", supplemental: true }
+      ];
+
+      function localDateKey(d) {
+        const dt = d || new Date();
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      }
+      function dateOffsetISO(days) { const d = new Date(); d.setDate(d.getDate() + days); return localDateKey(d); }
+      function daysBetween(isoA, isoB) {
+        const a = new Date(isoA + "T00:00:00"), b = new Date(isoB + "T00:00:00");
+        if (isNaN(a) || isNaN(b)) return null;
+        return Math.round((b - a) / 86400000);
+      }
+
+      function buildDefaultState() {
+        return {
+          settings: {
+            clinicName: "GMCH Nagpur",
+            pinCode: "440003",
+            guideName: "Dr. Sudhir Mahajan",
+            hodName: "Dr. Prashant G. Tiple",
+            countryCode: "91",
+            armATarget: 60,
+            helplineNumber: "14416",
+            linkMode: "wa_me",
+            skipSentToday: true,
+            hideSentToday: false,
+            includeHelpline: false,
+            batchCooldownSec: 5,
+            piiPurgeDate: dateOffsetISO(450)
+          },
+          patients: [
+            { id: "p1", studyId: "ADS-01", name: "Rahul Patil", greeting: "Rahul", phone: "9800000001", lang: "Marathi", enrollmentDate: dateOffsetISO(-4), lastSentMsgNo: 0, followUpDate: dateOffsetISO(24), soberSince: dateOffsetISO(-10), msgConsent: true, privacyCoached: true, crisisExplained: true, caregiverName: "Sneha Patil", caregiverPhone: "9800000101", caregiverConsent: true, optedOut: false, active: true, notes: "Demo entry" },
+            { id: "p2", studyId: "ADS-02", name: "Amit Sharma", greeting: "Amit", phone: "9800000002", lang: "Hindi", enrollmentDate: dateOffsetISO(-18), lastSentMsgNo: 4, followUpDate: dateOffsetISO(12), soberSince: dateOffsetISO(-32), msgConsent: true, privacyCoached: true, crisisExplained: true, caregiverName: "", caregiverPhone: "", caregiverConsent: false, optedOut: false, active: true, notes: "Demo entry" },
+            { id: "p3", studyId: "ADS-03", name: "Vikram Joshi", greeting: "Vikram", phone: "9800000003", lang: "Marathi+Hindi", enrollmentDate: dateOffsetISO(-38), lastSentMsgNo: 9, followUpDate: dateOffsetISO(-5), soberSince: "", msgConsent: true, privacyCoached: false, crisisExplained: true, caregiverName: "Ramesh Joshi", caregiverPhone: "9800000103", caregiverConsent: true, optedOut: false, active: true, notes: "Demo entry · overdue OPD" },
+            { id: "p4", studyId: "ADS-04", name: "Priya Kulkarni", greeting: "Priya", phone: "9800000004", lang: "English", enrollmentDate: dateOffsetISO(-55), lastSentMsgNo: 14, followUpDate: dateOffsetISO(5), soberSince: dateOffsetISO(-61), msgConsent: true, privacyCoached: true, crisisExplained: true, caregiverName: "", caregiverPhone: "", caregiverConsent: false, optedOut: false, active: true, notes: "Demo entry" },
+            { id: "p5", studyId: "ADS-05", name: "Deepak Deshmukh", greeting: "Deepak", phone: "9800000005", lang: "Marathi", enrollmentDate: dateOffsetISO(-79), lastSentMsgNo: 21, followUpDate: dateOffsetISO(9), soberSince: dateOffsetISO(-90), msgConsent: true, privacyCoached: true, crisisExplained: true, caregiverName: "", caregiverPhone: "", caregiverConsent: false, optedOut: false, active: true, notes: "Demo entry" }
+          ],
+          messageBank: [...MESSAGE_BANK_24.map(m => ({ ...m })), ...SUPPLEMENTAL_TEMPLATES.map(m => ({ ...m }))],
+          drafts: {}, // patientId -> { msgNo, text, approved, customEdit, useCaregiver }
+          sentLog: [],
+          screeningLog: [
+            { id: "scr1", screenId: "SCR-001", date: dateOffsetISO(-10), outcome: "Enrolled", reason: "None" },
+            { id: "scr2", screenId: "SCR-002", date: dateOffsetISO(-8), outcome: "Excluded", reason: "Feature phone / no WhatsApp" },
+            { id: "scr3", screenId: "SCR-003", date: dateOffsetISO(-5), outcome: "Excluded", reason: "Illiterate / reading barrier" }
+          ],
+          uiNoticeHidden: false
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return buildDefaultState();
+          const p = JSON.parse(raw);
+          const def = buildDefaultState();
+          return { ...def, ...p, settings: { ...def.settings, ...(p.settings || {}) } };
+        } catch (e) { return buildDefaultState(); }
+      }
+      let sbPushTimer = null;
+      let sbSuppressAutoPush = false;
+      function scheduleSbPush() {
+        if (sbSuppressAutoPush) return;
+        if (typeof sbSession === "undefined" || !sbSession || !sbSession.accessToken) return;
+        if (typeof sbCfg === "undefined" || sbCfg.autoSync === false) return;
+        if (sbSession.role === "assessor_blinded") return;
+        clearTimeout(sbPushTimer);
+        sbPushTimer = setTimeout(() => { if (typeof sbPushLocal === "function") sbPushLocal(); }, 2500);
+      }
+      function saveState(skipCloud) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        if (!skipCloud) scheduleSbPush();
+      }
+
+      let state = loadState();
+      let activeTab = "roster";
+      let compactRoster = false;
+      let confirmDeletePid = null;
+      let confirmClearLog = false;
+      let confirmResetDemo = false;
+      let draftCtx = null; // { patientId, msgNo, rawText, useCaregiver }
+      let batchState = { list: [], index: 0, timerId: null, cooldownLeft: 0 };
+
+      // ---------- Helpers ----------
+      function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+      function csvSafe(v) { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; }
+      function uid(p) { return p + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6); }
+      function showToast(msg, tone) {
+        const c = document.getElementById("toast-container");
+        const el = document.createElement("div");
+        el.className = "toast-enter pointer-events-auto card px-3.5 py-2.5 text-xs font-medium shadow-lg";
+        el.style.borderLeftWidth = "3px";
+        el.style.borderLeftColor = tone === "error" ? "var(--error)" : tone === "warning" ? "var(--warning)" : "var(--success)";
+        el.textContent = msg; c.appendChild(el);
+        setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity 0.2s"; setTimeout(() => el.remove(), 220); }, 2400);
+      }
+      async function copyText(t, lbl) {
+        try { if (navigator.clipboard) await navigator.clipboard.writeText(t); else { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); } showToast(lbl || "Copied"); }
+        catch (e) { showToast("Copy failed", "error"); }
+      }
+      function downloadFile(name, content, mime) {
+        const b = new Blob([content], { type: mime }), u = URL.createObjectURL(b), a = document.createElement("a");
+        a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+      }
+      function downloadCSV(name, rows) { downloadFile(name, "\uFEFF" + rows.map(r => r.map(csvSafe).join(",")).join("\n"), "text/csv;charset=utf-8;"); }
+      function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
+      function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+      document.querySelectorAll("[data-close-modal]").forEach(b => b.addEventListener("click", () => closeModal(b.getAttribute("data-close-modal"))));
+      document.querySelectorAll(".modal-backdrop").forEach(b => b.addEventListener("click", e => { if (e.target === b) { if (b.id === "modal-batch") stopBatchTimer(); closeModal(b.id); } }));
+
+      function normalizePhone(phone) {
+        const c = String(phone || "").replace(/[^\d+]/g, "");
+        if (!c) return "";
+        if (c.startsWith("+")) return c.slice(1);
+        const d = c.replace(/\D/g, ""), cc = String(state.settings.countryCode || "91").replace(/\D/g, "");
+        if (d.length === 10 && cc) return cc + d;
+        if (d.length === 11 && d.startsWith("0") && cc) return cc + d.slice(1);
+        return d;
+      }
+      function fmtPhone(phone) {
+        const d = String(phone || "").replace(/\D/g, "");
+        return d.length === 10 ? `+${state.settings.countryCode || "91"} ${d.slice(0, 5)} ${d.slice(5)}` : (phone || "");
+      }
+      function buildWaLink(phone, text, modeOverride) {
+        const num = normalizePhone(phone);
+        if (!num) return "#";
+        const mode = modeOverride || state.settings.linkMode || "wa_me";
+        return mode === "desktop"
+          ? `whatsapp://send?phone=${num}&text=${encodeURIComponent(text)}`
+          : `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+      }
+      function computeWeek(enrollDate) {
+        if (!enrollDate) return 1;
+        const d = daysBetween(enrollDate, localDateKey(new Date()));
+        if (d === null || d < 0) return 1;
+        return Math.min(12, Math.floor(d / 7) + 1);
+      }
+      function phaseKeyForWeek(w) { return w <= 2 ? "1-2" : w <= 6 ? "3-6" : w <= 9 ? "7-9" : "10-12"; }
+      function nextMsgNo(p) { const last = parseInt(p.lastSentMsgNo, 10) || 0; return last >= 24 ? null : last + 1; }
+      function getBankMsg(msgNo) { return state.messageBank.find(m => m.msgNo === msgNo) || state.messageBank[0]; }
+      function canUseCg(p) { return !!(p && p.caregiverConsent && String(p.caregiverPhone || "").replace(/\D/g, "").length >= 10); }
+      function getLastSentToday(pid) {
+        const tk = localDateKey(new Date());
+        for (let i = state.sentLog.length - 1; i >= 0; i--) {
+          const e = state.sentLog[i];
+          if (e.patientId === pid && localDateKey(new Date(e.sentTimestamp)) === tk) return e;
+        }
+        return null;
+      }
+      function nextStudyIdSuggestion() {
+        let max = 0;
+        state.patients.forEach(p => { const m = String(p.studyId || "").match(/(\d+)$/); if (m) max = Math.max(max, parseInt(m[1], 10)); });
+        return `ADS-${String(max + 1).padStart(2, "0")}`;
+      }
+      function nextScreenIdSuggestion() {
+        let max = 0;
+        state.screeningLog.forEach(s => { const m = String(s.screenId || "").match(/(\d+)$/); if (m) max = Math.max(max, parseInt(m[1], 10)); });
+        return `SCR-${String(max + 1).padStart(3, "0")}`;
+      }
+
+      function composeRawDraft(p, msgObj, langOverride, useCg) {
+        const lang = langOverride && langOverride !== "PATIENT" ? langOverride : (p.lang || "Marathi");
+        const first = useCg ? (p.caregiverName || "Family") : (p.greeting || (p.name || "").split(/\s+/)[0]);
+        const hl = state.settings.helplineNumber || "14416";
+        const parts = [];
+        if (lang === "Marathi") parts.push(`नमस्कार ${first},`);
+        else if (lang === "Hindi") parts.push(`नमस्ते ${first},`);
+        else if (lang === "English") parts.push(`Hello ${first},`);
+        else parts.push(`नमस्कार / नमस्ते ${first},`);
+
+        if (useCg) {
+          const pn = p.greeting || p.name.split(/\s+/)[0];
+          parts.push(lang === "Hindi" ? `${pn} की सहमति से यह संदेश भेज रहे हैं।` : lang === "English" ? `Sent with ${pn}'s consent.` : `${pn} यांच्या संमतीने हा संदेश पाठवत आहोत.`);
+        }
+        if (lang === "English") parts.push(msgObj.en);
+        else if (lang === "Marathi") parts.push(msgObj.mr);
+        else if (lang === "Hindi") parts.push(msgObj.hi);
+        else { parts.push(msgObj.mr); parts.push(msgObj.hi); }
+
+        if (state.settings.includeHelpline) {
+          parts.push(lang === "Hindi" ? `24×7 निःशुल्क सहायता (Tele-MANAS): ${hl}` : lang === "English" ? `24x7 Free Support (Tele-MANAS): ${hl}` : `24×7 मोफत मदत (Tele-MANAS): ${hl}`);
+        }
+        return parts.join("\n\n");
+      }
+
+      function getDispatchAlert(p) {
+        if (p.optedOut) return "OPTED OUT";
+        if (!p.active) return "PAUSED";
+        const nm = nextMsgNo(p);
+        if (nm === null) return "COMPLETE 24/24";
+        if (getLastSentToday(p.id)) return "SENT TODAY";
+        const w = computeWeek(p.enrollmentDate);
+        const expected = Math.min(24, w * 2);
+        return (p.lastSentMsgNo || 0) < expected ? "DUE" : "ON TRACK";
+      }
+
+      function speakText(text, lang) {
+        if (!("speechSynthesis" in window)) { showToast("Audio preview unavailable on this browser", "warning"); return; }
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang === "Hindi" ? "hi-IN" : lang === "English" ? "en-IN" : "mr-IN";
+        u.rate = 0.92;
+        const v = window.speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith(u.lang.slice(0, 2)));
+        if (v) u.voice = v;
+        window.speechSynthesis.speak(u);
+      }
+
+      function buildCrisisSop() {
+        const hl = state.settings.helplineNumber || "14416";
+        const clinic = state.settings.clinicName || "GMCH Nagpur";
+        return `Automated Study Reply (Unmonitored Chat):\nThis WhatsApp number sends scheduled one-way recovery reminders only and is NOT monitored continuously.\n\n• If you need urgent help or feel distressed, please visit ${clinic} Casualty / Emergency OPD immediately.\n• Free 24×7 Tele-MANAS Helpline: ${hl}\n\nमराठी: ही एकतर्फी सेवा आहे. तातडीच्या मदतीसाठी लगेच ${clinic} आपत्कालीन विभागात या किंवा ${hl} (Tele-MANAS) वर कॉल करा.\nहिन्दी: यह एकतरफा सेवा है। तुरंत मदद के लिए ${clinic} इमरजेंसी में आएँ या ${hl} (Tele-MANAS) पर कॉल करें।`;
+      }
+
+      // ---------- Rendering ----------
+      function renderHeader() {
+        document.getElementById("header-clinic-badge").textContent = state.settings.clinicName || "GMCH Nagpur";
+        document.getElementById("header-link-mode-badge").textContent = state.settings.linkMode === "desktop" ? "whatsapp:// (Desktop)" : "wa.me (Mobile)";
+        document.getElementById("notice-banner").classList.toggle("hidden", !!state.uiNoticeHidden);
+        const target = Math.max(1, parseInt(state.settings.armATarget, 10) || 60);
+        document.getElementById("nav-roster-count").textContent = `${state.patients.length}/${target}`;
+        const dueCount = state.patients.filter(p => p.active && !p.optedOut && nextMsgNo(p) !== null && !(state.settings.skipSentToday && getLastSentToday(p.id))).length;
+        document.getElementById("nav-queue-count").textContent = dueCount;
+      }
+
+      function renderRoster() {
+        const total = state.patients.length, target = Math.max(1, parseInt(state.settings.armATarget, 10) || 60);
+        const pct = Math.min(100, Math.round((total / target) * 100));
+        document.getElementById("target-progress-label").textContent = `${total} / ${target} Arm A (${pct}%)`;
+        document.getElementById("target-progress-bar").style.width = `${pct}%`;
+        document.getElementById("target-progress-bar").style.background = total >= target ? "var(--success)" : "var(--primary)";
+
+        document.getElementById("target-lang-breakdown").innerHTML = ["Marathi", "Hindi", "English", "Marathi+Hindi"].map(l => {
+          const c = state.patients.filter(p => p.lang === l).length;
+          return c ? `<span class="badge-soft">${esc(l)}: ${c}</span>` : "";
+        }).join("");
+
+        document.getElementById("target-phase-breakdown").innerHTML = [
+          ["Wk 1–2 MET", "1-2"], ["Wk 3–6 CBT", "3-6"], ["Wk 7–9 12-Step", "7-9"], ["Wk 10–12 Family", "10-12"]
+        ].map(([lbl, pk]) => `<span>${lbl}: <strong class="font-mono text-[var(--foreground)]">${state.patients.filter(p => phaseKeyForWeek(computeWeek(p.enrollmentDate)) === pk).length}</strong></span>`).join(`<span class="opacity-40">·</span>`);
+
+        const coached = state.patients.filter(p => p.privacyCoached).length;
+        document.getElementById("target-privacy-breakdown").textContent = `Privacy coached: ${coached}/${total}`;
+
+        const demoN = state.patients.filter(p => (p.notes || "").toLowerCase().includes("demo entry")).length;
+        const demoBtn = document.getElementById("btn-clear-demo");
+        demoBtn.classList.toggle("hidden", demoN === 0);
+        if (demoN > 0) demoBtn.textContent = `Remove ${demoN} demo entries`;
+
+        const qaId = document.getElementById("qa-study-id");
+        if (!qaId.value) qaId.value = nextStudyIdSuggestion();
+        if (!document.getElementById("qa-enroll").value) document.getElementById("qa-enroll").value = localDateKey(new Date());
+
+        const q = (document.getElementById("roster-search").value || "").trim().toLowerCase();
+        const lf = document.getElementById("roster-lang-filter").value;
+        const pf = document.getElementById("roster-phase-filter").value;
+        const filtered = state.patients.filter(p => {
+          if (lf !== "ALL" && p.lang !== lf) return false;
+          const w = computeWeek(p.enrollmentDate), nm = nextMsgNo(p);
+          if (pf === "DONE" && nm !== null) return false;
+          if (["1-2", "3-6", "7-9", "10-12"].includes(pf) && phaseKeyForWeek(w) !== pf) return false;
+          if (q && !(p.studyId.toLowerCase().includes(q) || p.name.toLowerCase().includes(q) || (p.phone || "").includes(q))) return false;
+          return true;
+        });
+
+        const list = document.getElementById("roster-list");
+        if (!filtered.length) { list.innerHTML = `<div class="card p-6 text-center text-sm text-[var(--muted-foreground)]">No matching Arm A participants.</div>`; return; }
+
+        if (compactRoster) {
+          list.innerHTML = `<div class="card divide-y divide-[var(--border)] overflow-x-auto">${filtered.map(p => {
+            const w = computeWeek(p.enrollmentDate), nm = nextMsgNo(p), al = getDispatchAlert(p);
+            return `<div class="px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-2 min-w-0 flex-1">
+                <span class="font-mono font-semibold">${esc(p.studyId)}</span>
+                <span class="font-medium">${esc(p.name)}</span>
+                <span class="font-mono text-[var(--muted-foreground)]">${esc(fmtPhone(p.phone))}</span>
+                <span class="badge-soft">${esc(p.lang)}</span>
+                <span class="badge-soft">Wk ${w} · ${nm ? `Next #${nm}` : "24/24"}</span>
+                <span class="badge-soft" style="${al === "DUE" ? "color:var(--warning);border-color:var(--warning);" : al === "OPTED OUT" ? "color:var(--error);border-color:var(--error);" : ""}">${al}</span>
+              </div>
+              <button type="button" class="btn-ghost px-2 py-1 rounded" data-pact="edit" data-id="${esc(p.id)}">Edit</button>
+            </div>`;
+          }).join("")}</div>`;
+          return;
+        }
+
+        list.innerHTML = filtered.map(p => {
+          const w = computeWeek(p.enrollmentDate), nm = nextMsgNo(p), al = getDispatchAlert(p);
+          const soberD = p.soberSince ? daysBetween(p.soberSince, localDateKey(new Date())) : null;
+          const isConf = confirmDeletePid === p.id;
+          return `<div class="card p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${p.optedOut ? "opacity-70" : ""}">
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="badge-soft font-mono font-semibold text-[var(--foreground)]">${esc(p.studyId)}</span>
+                <span class="font-semibold text-sm">${esc(p.name)}</span>
+                <span class="badge-soft">${esc(p.lang)}</span>
+                <span class="badge-soft">Wk ${w}/12</span>
+                <span class="badge-soft font-mono">Sent ${p.lastSentMsgNo || 0}/24${nm ? ` → Next #${nm}` : ""}</span>
+                <span class="badge-soft" style="${al === "DUE" ? "color:var(--warning);border-color:var(--warning);" : al === "SENT TODAY" || al === "COMPLETE 24/24" ? "color:var(--success);border-color:var(--success);" : al === "OPTED OUT" ? "color:var(--error);border-color:var(--error);" : ""}">${al}</span>
+                ${soberD !== null && soberD >= 7 ? `<span class="badge-soft" style="color:var(--success);border-color:var(--success);">★ ${soberD}d sober</span>` : ""}
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)] flex flex-wrap gap-x-3 gap-y-0.5">
+                <span class="font-mono">${esc(fmtPhone(p.phone))}</span>
+                <span>Enrolled: ${esc(p.enrollmentDate)}</span>
+                ${p.privacyCoached ? `<span style="color:var(--success);">✓ Privacy coached</span>` : `<span style="color:var(--warning);">! Privacy coaching pending</span>`}
+                ${canUseCg(p) ? `<span>Caregiver: ${esc(p.caregiverName || "Consented")}</span>` : ""}
+                ${p.notes ? `<span>${esc(p.notes)}</span>` : ""}
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button type="button" class="btn-secondary text-xs px-2.5 py-1.5 rounded-lg" data-pact="edit" data-id="${esc(p.id)}">Edit</button>
+              ${isConf
+                ? `<button type="button" class="text-xs px-2.5 py-1.5 rounded-lg font-medium" style="background:var(--error);color:#fff;" data-pact="confirm-del" data-id="${esc(p.id)}">Confirm</button>
+                   <button type="button" class="btn-ghost text-xs px-2 py-1.5 rounded-lg" data-pact="cancel-del">Cancel</button>`
+                : `<button type="button" class="btn-ghost text-xs px-2 py-1.5 rounded-lg text-[var(--error)]" data-pact="del" data-id="${esc(p.id)}">Delete</button>`}
+            </div>
+          </div>`;
+        }).join("");
+      }
+
+      function renderDispatchQueue() {
+        const pf = document.getElementById("q-phase-filter").value;
+        const langOv = document.getElementById("q-lang-override").value;
+        const skipToday = !!state.settings.skipSentToday;
+        const hideSent = !!state.settings.hideSentToday;
+        document.getElementById("q-link-mode").value = state.settings.linkMode || "wa_me";
+        document.getElementById("q-skip-today").checked = skipToday;
+        document.getElementById("q-hide-sent").checked = hideSent;
+        document.getElementById("q-include-helpline").checked = !!state.settings.includeHelpline;
+
+        const eligible = state.patients.filter(p => {
+          if (!p.active || p.optedOut) return false;
+          if (nextMsgNo(p) === null) return false;
+          if (pf !== "ALL" && phaseKeyForWeek(computeWeek(p.enrollmentDate)) !== pf) return false;
+          return true;
+        });
+
+        const enriched = eligible.map(p => {
+          const msgNo = nextMsgNo(p);
+          const msgObj = getBankMsg(msgNo);
+          const saved = state.drafts[p.id];
+          const useCg = canUseCg(p) && saved && saved.useCaregiver;
+          const raw = composeRawDraft(p, msgObj, langOv, useCg);
+          const text = (saved && saved.msgNo === msgNo && saved.customEdit) ? saved.text : raw;
+          const approved = !!(saved && saved.msgNo === msgNo && saved.approved);
+          const customEdit = !!(saved && saved.msgNo === msgNo && saved.customEdit);
+          const todayLog = getLastSentToday(p.id);
+          return { p, msgNo, msgObj, raw, text, approved, customEdit, useCg, todayLog, isSentToday: !!todayLog };
+        });
+
+        const sentTodayCnt = enriched.filter(x => x.isSentToday).length;
+        const approvedCnt = enriched.filter(x => x.approved && !x.isSentToday).length;
+        const pct = eligible.length ? Math.round((sentTodayCnt / eligible.length) * 100) : 0;
+        document.getElementById("q-progress-text").textContent = `${sentTodayCnt} / ${eligible.length}`;
+        document.getElementById("q-progress-bar").style.width = `${pct}%`;
+        document.getElementById("q-approved-text").textContent = `${approvedCnt} HITL approved`;
+        document.getElementById("q-summary-meta").textContent = `${state.patients.filter(p => p.optedOut).length} opted out excluded`;
+
+        let visible = skipToday ? [...enriched].sort((a, b) => Number(a.isSentToday) - Number(b.isSentToday)) : enriched;
+        if (hideSent) visible = visible.filter(x => !x.isSentToday);
+
+        const list = document.getElementById("dispatch-list");
+        if (!visible.length) {
+          list.innerHTML = `<div class="card p-6 text-center text-sm text-[var(--muted-foreground)]">${eligible.length ? "All eligible participants sent today! Uncheck <strong>Hide sent</strong> to review." : "No eligible active participants due in this phase."}</div>`;
+          return;
+        }
+
+        list.innerHTML = visible.map(({ p, msgNo, msgObj, text, approved, customEdit, useCg, todayLog, isSentToday }) => {
+          const phone = useCg ? p.caregiverPhone : p.phone;
+          const waHref = buildWaLink(phone, text);
+          const langUsed = langOv !== "PATIENT" ? langOv : p.lang;
+          const tStr = todayLog ? new Date(todayLog.sentTimestamp).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) : "";
+          return `<div class="card p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isSentToday ? "opacity-75" : ""}">
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="badge-soft font-mono font-semibold text-[var(--foreground)]">${esc(p.studyId)}</span>
+                <span class="font-semibold text-sm">${esc(p.name)}</span>
+                <span class="badge-soft">Wk ${computeWeek(p.enrollmentDate)} · Msg #${msgNo}/24</span>
+                <span class="badge-soft">${esc(msgObj.theme)}</span>
+                <span class="badge-soft">${esc(langUsed)}</span>
+                ${customEdit ? `<span class="badge-soft" style="color:var(--warning);border-color:var(--warning);">Edited</span>` : ""}
+                ${isSentToday
+                  ? `<span class="badge-soft" style="color:var(--success);border-color:var(--success);">✓ Sent today · ${esc(tStr)}</span>`
+                  : approved
+                    ? `<span class="badge-soft" style="color:var(--success);border-color:var(--success);">✓ Approved</span>`
+                    : `<span class="badge-soft">Draft</span>`}
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)] font-mono">${esc(fmtPhone(phone))}${useCg ? ` (Caregiver: ${esc(p.caregiverName || "Family")})` : ""} · ${esc(msgObj.label)}</div>
+              <div class="text-xs text-[var(--muted-foreground)] devanagari truncate max-w-2xl">${esc(text.replace(/\n+/g, " · ").slice(0, 145))}…</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button type="button" class="btn-secondary text-xs px-2.5 py-1.5 rounded-lg" data-qact="approve" data-id="${esc(p.id)}">${approved ? "Unapprove" : "Approve"}</button>
+              <button type="button" class="btn-ghost text-xs px-2 py-1.5 rounded-lg" data-qact="edit" data-id="${esc(p.id)}">Preview/Edit</button>
+              <button type="button" class="btn-ghost text-xs px-2 py-1.5 rounded-lg" data-qact="mark" data-id="${esc(p.id)}">${isSentToday ? "Undo" : "Log Sent"}</button>
+              <a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" data-qact="wa" data-id="${esc(p.id)}"
+                class="${isSentToday ? "btn-secondary" : approved ? "btn-primary" : "btn-secondary"} text-xs font-medium px-3 py-1.5 rounded-lg">
+                ${isSentToday ? "Send again" : "Open WA"}
+              </a>
+            </div>
+          </div>`;
+        }).join("");
+      }
+
+      function renderBank() {
+        const q = (document.getElementById("bank-search").value || "").trim().toLowerCase();
+        const pf = document.getElementById("bank-phase-filter").value;
+        const core = state.messageBank.filter(m => !m.supplemental);
+        document.getElementById("bank-cvi-summary").textContent = `${core.filter(m => m.approvalStatus === "CVI Approved").length} / ${core.length} CVI Approved`;
+
+        const filtered = state.messageBank.filter(m => {
+          if (pf === "SUPP" && !m.supplemental) return false;
+          if (["1-2", "3-6", "7-9", "10-12"].includes(pf) && (m.supplemental || phaseKeyForWeek(m.week) !== pf)) return false;
+          if (q && !(String(m.msgNo || "").includes(q) || (m.label || "").toLowerCase().includes(q) || (m.theme || "").toLowerCase().includes(q) || (m.sourceBook || "").toLowerCase().includes(q) || (m.mr || "").toLowerCase().includes(q) || (m.hi || "").toLowerCase().includes(q) || (m.en || "").toLowerCase().includes(q))) return false;
+          return true;
+        });
+
+        document.getElementById("bank-list").innerHTML = filtered.map(m => {
+          const isApp = m.approvalStatus === "CVI Approved";
+          return `<div class="card p-3.5 space-y-2 flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="badge-soft font-mono font-semibold">${m.msgNo ? `Msg #${m.msgNo} · Wk ${m.week}` : "Supplemental"}</span>
+                  <span class="badge-soft">${esc(m.theme)}</span>
+                  <span class="text-xs font-medium">${esc(m.label)}</span>
+                </div>
+                ${!m.supplemental ? `<button type="button" class="badge-soft cursor-pointer" style="${isApp ? "color:var(--success);border-color:var(--success);" : "color:var(--warning);border-color:var(--warning);"}" data-bact="toggle-cvi" data-id="${esc(m.id)}">${isApp ? "✓ CVI Approved" : "Pending CVI"}</button>` : ""}
+              </div>
+              <div class="text-[11px] text-[var(--muted-foreground)]">${esc(m.phase)} · ${esc(m.sourceBook)}</div>
+              <div class="text-xs space-y-1.5 devanagari pt-1">
+                <div><span class="text-[var(--muted-foreground)] font-medium">EN:</span> ${esc(m.en)}</div>
+                <div><span class="text-[var(--muted-foreground)] font-medium">मराठी:</span> ${esc(m.mr)}</div>
+                <div><span class="text-[var(--muted-foreground)] font-medium">हिन्दी:</span> ${esc(m.hi)}</div>
+              </div>
+              ${m.reviewNotes ? `<div class="text-[11px] text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]"><em>Review note:</em> ${esc(m.reviewNotes)}</div>` : ""}
+            </div>
+            <div class="flex items-center justify-end gap-1.5 pt-1">
+              <button type="button" class="btn-ghost text-xs px-2 py-1 rounded" data-bact="listen-mr" data-id="${esc(m.id)}">Listen MR</button>
+              <button type="button" class="btn-ghost text-xs px-2 py-1 rounded" data-bact="listen-hi" data-id="${esc(m.id)}">Listen HI</button>
+            </div>
+          </div>`;
+        }).join("");
+      }
+
+      function renderSentLog() {
+        const list = document.getElementById("log-list");
+        if (!state.sentLog.length) { list.innerHTML = `<div class="card p-6 text-center text-sm text-[var(--muted-foreground)]">No dispatches logged yet.</div>`; return; }
+        list.innerHTML = [...state.sentLog].reverse().map(e => `
+          <div class="card p-3 sm:p-4 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="badge-soft font-mono font-semibold">${esc(e.studyId)}</span>
+                <span class="badge-soft">Wk ${e.week} · Msg #${e.msgNo}</span>
+                <span class="badge-soft">${esc(e.language)}</span>
+                <span class="badge-soft">${esc(e.dispatchSource)}</span>
+                ${e.customEdited ? `<span class="badge-soft" style="color:var(--warning);border-color:var(--warning);">Custom Edit</span>` : ""}
+              </div>
+              <div class="flex items-center gap-2">
+                <select class="input-field !w-auto !py-1 !px-2 text-xs" data-lact="receipt" data-id="${esc(e.logId)}">
+                  ${["Unknown", "Delivered", "Read", "Self-reported Read"].map(opt => `<option value="${opt}" ${e.receiptProxy === opt ? "selected" : ""}>${opt}</option>`).join("")}
+                </select>
+                <span class="text-xs font-mono text-[var(--muted-foreground)]">${esc(new Date(e.sentTimestamp).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }))}</span>
+              </div>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] devanagari whitespace-pre-line">${esc(e.message)}</div>
+          </div>`).join("");
+      }
+
+      function renderScreening() {
+        document.getElementById("scr-id").value = nextScreenIdSuggestion();
+        if (!document.getElementById("scr-date").value) document.getElementById("scr-date").value = localDateKey(new Date());
+        const tot = state.screeningLog.length;
+        const enr = state.screeningLog.filter(s => s.outcome === "Enrolled").length;
+        const exc = tot - enr;
+        const dig = state.screeningLog.filter(s => ["Feature phone / no WhatsApp", "Illiterate / reading barrier", "Shared family device (stigma risk)"].includes(s.reason)).length;
+        document.getElementById("screening-stats").innerHTML = [
+          ["Total Screened", tot, ""], ["Eligible & Enrolled", enr, "var(--success)"],
+          ["Excluded", exc, "var(--warning)"], ["Digital / Literacy Excl.", dig, "var(--error)"]
+        ].map(([l, v, c]) => `<div class="card p-3"><div class="text-xs text-[var(--muted-foreground)]">${l}</div><div class="text-xl font-semibold font-mono mt-0.5" style="${c ? `color:${c};` : ""}">${v}</div></div>`).join("");
+
+        const list = document.getElementById("screening-list");
+        if (!tot) { list.innerHTML = `<div class="card p-5 text-center text-xs text-[var(--muted-foreground)]">No screening entries yet.</div>`; return; }
+        list.innerHTML = [...state.screeningLog].reverse().map(s => `
+          <div class="card px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono font-semibold">${esc(s.screenId)}</span>
+              <span class="font-mono text-[var(--muted-foreground)]">${esc(s.date)}</span>
+              <span class="badge-soft" style="${s.outcome === "Enrolled" ? "color:var(--success);border-color:var(--success);" : "color:var(--error);border-color:var(--error);"}">${esc(s.outcome)}</span>
+              ${s.outcome === "Excluded" ? `<span class="text-[var(--muted-foreground)]">${esc(s.reason)}</span>` : ""}
+            </div>
+            <button type="button" class="btn-ghost px-2 py-0.5 rounded text-[var(--error)]" data-sact="del" data-id="${esc(s.id)}">✕</button>
+          </div>`).join("");
+      }
+
+      function renderBarList(id, rows, color) {
+        const max = Math.max(1, ...rows.map(r => r.count));
+        const el = document.getElementById(id);
+        if (!rows.length || rows.every(r => r.count === 0)) { el.innerHTML = `<div class="text-xs text-[var(--muted-foreground)]">No data yet.</div>`; return; }
+        el.innerHTML = rows.map(r => `<div class="space-y-1"><div class="flex justify-between"><span>${esc(r.label)}</span><span class="font-mono text-[var(--muted-foreground)]">${r.count}</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.round((r.count / max) * 100)}%;background:${r.color || color || "var(--primary)"};"></div></div></div>`).join("");
+      }
+
+      function renderAnalytics() {
+        const act = state.patients.filter(p => !p.optedOut);
+        const ppOk = act.filter(p => {
+          const exp = Math.min(24, Math.max(1, computeWeek(p.enrollmentDate) * 2));
+          return (p.lastSentMsgNo || 0) >= Math.ceil(exp * 0.75);
+        }).length;
+        document.getElementById("an-pp-rate").textContent = act.length ? `${Math.round((ppOk / act.length) * 100)}%` : "—";
+        document.getElementById("an-pp-sub").textContent = `${ppOk}/${act.length} ≥75% expected dispatches`;
+
+        const verified = state.sentLog.filter(l => ["Delivered", "Read", "Self-reported Read"].includes(l.receiptProxy)).length;
+        document.getElementById("an-read-rate").textContent = state.sentLog.length ? `${Math.round((verified / state.sentLog.length) * 100)}%` : "—";
+        document.getElementById("an-read-sub").textContent = `${verified} verified of ${state.sentLog.length} sent`;
+
+        const coached = state.patients.filter(p => p.privacyCoached).length;
+        document.getElementById("an-privacy-rate").textContent = state.patients.length ? `${Math.round((coached / state.patients.length) * 100)}%` : "—";
+        document.getElementById("an-privacy-sub").textContent = `${coached}/${state.patients.length} coached`;
+
+        const scrTot = state.screeningLog.length;
+        const digExcl = state.screeningLog.filter(s => ["Feature phone / no WhatsApp", "Illiterate / reading barrier", "Shared family device (stigma risk)"].includes(s.reason)).length;
+        document.getElementById("an-dig-excl").textContent = scrTot ? `${Math.round((digExcl / scrTot) * 100)}%` : "—";
+        document.getElementById("an-dig-sub").textContent = `${digExcl} of ${scrTot} screened`;
+
+        renderBarList("an-chart-mod", ["MET", "CBT", "12-Step", "Family", "Maintenance"].map(m => ({ label: m, count: state.sentLog.filter(l => l.modality === m).length })));
+        renderBarList("an-chart-lang", ["Marathi", "Hindi", "English", "Marathi+Hindi"].map(l => ({ label: l, count: state.patients.filter(p => p.lang === l).length })), "var(--success)");
+        renderBarList("an-chart-receipt", [
+          { label: "Read", count: state.sentLog.filter(l => l.receiptProxy === "Read").length, color: "var(--success)" },
+          { label: "Delivered", count: state.sentLog.filter(l => l.receiptProxy === "Delivered").length, color: "var(--primary)" },
+          { label: "Self-reported Read", count: state.sentLog.filter(l => l.receiptProxy === "Self-reported Read").length, color: "var(--warning)" },
+          { label: "Unknown (Dispatch only)", count: state.sentLog.filter(l => !l.receiptProxy || l.receiptProxy === "Unknown").length, color: "var(--muted-foreground)" }
+        ]);
+        const reasons = ["Feature phone / no WhatsApp", "Illiterate / reading barrier", "Shared family device (stigma risk)", "Declined consent", "CIWA-Ar >= 8 / medically unstable", "Other clinical exclusion"];
+        renderBarList("an-chart-consort", reasons.map(r => ({ label: r, count: state.screeningLog.filter(s => s.reason === r).length, color: "var(--error)" })));
+      }
+
+      function renderSettings() {
+        const s = state.settings;
+        document.getElementById("s-clinic").value = s.clinicName || "";
+        document.getElementById("s-pin").value = s.pinCode || "440003";
+        document.getElementById("s-guide").value = s.guideName || "";
+        document.getElementById("s-hod").value = s.hodName || "";
+        document.getElementById("s-target").value = s.armATarget || 60;
+        document.getElementById("s-helpline").value = s.helplineNumber || "14416";
+        document.getElementById("s-cooldown").value = String(s.batchCooldownSec ?? 5);
+        document.getElementById("s-cc").value = s.countryCode || "91";
+        document.getElementById("s-purge-date").value = s.piiPurgeDate || "";
+        document.getElementById("crisis-sop-text").value = buildCrisisSop();
+      }
+
+      function switchTab(t) {
+        activeTab = t;
+        document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.getAttribute("data-tab") === t ? "true" : "false"));
+        ["roster", "dispatch", "bank", "log", "screening", "analytics", "settings"].forEach(n => document.getElementById("view-" + n).classList.toggle("hidden", n !== t));
+        renderHeader();
+        if (t === "roster") renderRoster();
+        if (t === "dispatch") renderDispatchQueue();
+        if (t === "bank") renderBank();
+        if (t === "log") renderSentLog();
+        if (t === "screening") renderScreening();
+        if (t === "analytics") renderAnalytics();
+        if (t === "settings") renderSettings();
+      }
+
+      // ---------- Logging / Dispatch ----------
+      function logDispatch(p, msgNo, text, customEdited, useCg) {
+        const msgObj = getBankMsg(msgNo);
+        const lang = document.getElementById("q-link-mode") ? (document.getElementById("q-lang-override").value !== "PATIENT" ? document.getElementById("q-lang-override").value : p.lang) : p.lang;
+        state.sentLog.push({
+          logId: uid("LOG"), sentTimestamp: new Date().toISOString(),
+          patientId: p.id, studyId: p.studyId, week: computeWeek(p.enrollmentDate),
+          msgNo, modality: msgObj ? msgObj.theme : "Custom", language: lang,
+          customEdited: !!customEdited, recipientType: useCg ? "caregiver" : "patient",
+          dispatchSource: state.settings.linkMode === "desktop" ? "whatsapp_desktop" : "wa_me",
+          sourceTab: "App", receiptProxy: "Unknown", message: text
+        });
+        if (msgNo && msgNo > (p.lastSentMsgNo || 0)) p.lastSentMsgNo = msgNo;
+        saveState(); renderHeader();
+        if (activeTab === "dispatch") renderDispatchQueue();
+      }
+
+      // ---------- Events ----------
+      document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.getAttribute("data-tab"))));
+      document.getElementById("btn-dismiss-notice").addEventListener("click", () => { state.uiNoticeHidden = true; saveState(); renderHeader(); });
+
+      // Roster
+      ["roster-search", "roster-lang-filter", "roster-phase-filter"].forEach(id => document.getElementById(id).addEventListener(id === "roster-search" ? "input" : "change", renderRoster));
+      document.getElementById("btn-toggle-compact").addEventListener("click", e => { compactRoster = !compactRoster; e.target.textContent = compactRoster ? "Detailed" : "Compact"; renderRoster(); });
+      document.getElementById("btn-clear-demo").addEventListener("click", () => {
+        const before = state.patients.length;
+        state.patients = state.patients.filter(p => !(p.notes || "").toLowerCase().includes("demo entry"));
+        saveState(); renderHeader(); renderRoster(); showToast(`Removed ${before - state.patients.length} demo entries`);
+      });
+
+      document.getElementById("form-quick-add").addEventListener("submit", e => {
+        e.preventDefault();
+        const sid = document.getElementById("qa-study-id").value.trim().toUpperCase();
+        const name = document.getElementById("qa-name").value.trim();
+        const phone = document.getElementById("qa-phone").value.trim();
+        const digits = phone.replace(/\D/g, "");
+        const fb = document.getElementById("qa-feedback");
+        if (digits.length < 10) { fb.textContent = "Need 10-digit mobile."; fb.style.color = "var(--error)"; return; }
+        if (state.patients.some(p => p.studyId.toUpperCase() === sid)) { fb.textContent = `${sid} already exists.`; fb.style.color = "var(--warning)"; return; }
+        if (state.patients.some(p => normalizePhone(p.phone) === normalizePhone(phone))) { fb.textContent = "Phone already enrolled."; fb.style.color = "var(--warning)"; return; }
+        state.patients.push({
+          id: uid("p"), studyId: sid, name, greeting: name.split(/\s+/)[0],
+          phone: digits.length === 10 ? digits : phone, lang: document.getElementById("qa-lang").value,
+          enrollmentDate: document.getElementById("qa-enroll").value || localDateKey(new Date()),
+          lastSentMsgNo: 0, followUpDate: dateOffsetISO(30), soberSince: "",
+          msgConsent: true, privacyCoached: false, crisisExplained: false,
+          caregiverName: "", caregiverPhone: "", caregiverConsent: false, optedOut: false, active: true, notes: ""
+        });
+        saveState(); renderHeader();
+        document.getElementById("qa-study-id").value = nextStudyIdSuggestion();
+        document.getElementById("qa-name").value = ""; document.getElementById("qa-phone").value = "";
+        fb.textContent = `Added ${sid} (${state.patients.length}/${state.settings.armATarget})`; fb.style.color = "var(--success)";
+        renderRoster(); document.getElementById("qa-name").focus();
+      });
+
+      document.getElementById("btn-add-full").addEventListener("click", () => {
+        document.getElementById("patient-modal-title").textContent = "Add Arm A Participant";
+        ["pf-id", "pf-name", "pf-phone", "pf-sober", "pf-cg-name", "pf-cg-phone", "pf-notes"].forEach(id => document.getElementById(id).value = "");
+        document.getElementById("pf-study-id").value = nextStudyIdSuggestion();
+        document.getElementById("pf-enroll").value = localDateKey(new Date());
+        document.getElementById("pf-followup").value = dateOffsetISO(30);
+        document.getElementById("pf-last-msg").value = "0";
+        document.getElementById("pf-msg-consent").checked = true;
+        document.getElementById("pf-privacy-coached").checked = false;
+        document.getElementById("pf-crisis-explained").checked = false;
+        document.getElementById("pf-cg-consent").checked = false;
+        document.getElementById("pf-active").checked = true;
+        document.getElementById("pf-opted-out").checked = false;
+        openModal("modal-patient");
+      });
+
+      document.getElementById("form-patient").addEventListener("submit", e => {
+        e.preventDefault();
+        const id = document.getElementById("pf-id").value;
+        const name = document.getElementById("pf-name").value.trim();
+        const payload = {
+          studyId: document.getElementById("pf-study-id").value.trim().toUpperCase(),
+          name, greeting: name.split(/\s+/)[0],
+          phone: document.getElementById("pf-phone").value.trim(),
+          lang: document.getElementById("pf-lang").value,
+          enrollmentDate: document.getElementById("pf-enroll").value || localDateKey(new Date()),
+          lastSentMsgNo: Math.max(0, Math.min(24, parseInt(document.getElementById("pf-last-msg").value, 10) || 0)),
+          followUpDate: document.getElementById("pf-followup").value,
+          soberSince: document.getElementById("pf-sober").value,
+          msgConsent: document.getElementById("pf-msg-consent").checked,
+          privacyCoached: document.getElementById("pf-privacy-coached").checked,
+          crisisExplained: document.getElementById("pf-crisis-explained").checked,
+          caregiverName: document.getElementById("pf-cg-name").value.trim(),
+          caregiverPhone: document.getElementById("pf-cg-phone").value.trim(),
+          caregiverConsent: document.getElementById("pf-cg-consent").checked,
+          notes: document.getElementById("pf-notes").value.trim(),
+          active: document.getElementById("pf-active").checked,
+          optedOut: document.getElementById("pf-opted-out").checked
+        };
+        if (id) { const idx = state.patients.findIndex(p => p.id === id); if (idx >= 0) state.patients[idx] = { ...state.patients[idx], ...payload }; showToast("Updated"); }
+        else { state.patients.push({ id: uid("p"), ...payload }); showToast("Added"); }
+        saveState(); closeModal("modal-patient"); renderHeader(); renderRoster();
+      });
+
+      document.getElementById("roster-list").addEventListener("click", e => {
+        const el = e.target.closest("[data-pact]"); if (!el) return;
+        const act = el.getAttribute("data-pact"), id = el.getAttribute("data-id");
+        if (act === "cancel-del") { confirmDeletePid = null; renderRoster(); return; }
+        const p = state.patients.find(x => x.id === id); if (!p) return;
+        if (act === "del") { confirmDeletePid = id; renderRoster(); }
+        else if (act === "confirm-del") { state.patients = state.patients.filter(x => x.id !== id); confirmDeletePid = null; saveState(); renderHeader(); renderRoster(); showToast("Removed"); }
+        else if (act === "edit") {
+          document.getElementById("patient-modal-title").textContent = `Edit ${p.studyId}`;
+          document.getElementById("pf-id").value = p.id;
+          document.getElementById("pf-study-id").value = p.studyId;
+          document.getElementById("pf-name").value = p.name;
+          document.getElementById("pf-phone").value = p.phone;
+          document.getElementById("pf-lang").value = p.lang;
+          document.getElementById("pf-enroll").value = p.enrollmentDate || "";
+          document.getElementById("pf-last-msg").value = String(p.lastSentMsgNo || 0);
+          document.getElementById("pf-followup").value = p.followUpDate || "";
+          document.getElementById("pf-sober").value = p.soberSince || "";
+          document.getElementById("pf-msg-consent").checked = p.msgConsent !== false;
+          document.getElementById("pf-privacy-coached").checked = !!p.privacyCoached;
+          document.getElementById("pf-crisis-explained").checked = !!p.crisisExplained;
+          document.getElementById("pf-cg-name").value = p.caregiverName || "";
+          document.getElementById("pf-cg-phone").value = p.caregiverPhone || "";
+          document.getElementById("pf-cg-consent").checked = !!p.caregiverConsent;
+          document.getElementById("pf-notes").value = p.notes || "";
+          document.getElementById("pf-active").checked = !!p.active;
+          document.getElementById("pf-opted-out").checked = !!p.optedOut;
+          openModal("modal-patient");
+        }
+      });
+
+      // Bulk import
+      function parseBulk(raw) {
+        const valid = [], dups = [], bad = [], seen = new Set();
+        String(raw || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach(line => {
+          const dm = line.match(/(\d{4}-\d{2}-\d{2})/), l1 = dm ? line.replace(dm[0], " ") : line;
+          const pm = l1.match(/(\+?\d[\d\s\-]{8,14}\d)/);
+          if (!pm) { bad.push(line); return; }
+          const phone = pm[1].replace(/[^\d+]/g, ""), digits = phone.replace(/\D/g, "");
+          if (digits.length < 10) { bad.push(line); return; }
+          const sm = l1.match(/\b(ADS-\d+)\b/i);
+          const l2 = sm ? l1.replace(sm[0], " ") : l1;
+          const rem = l2.replace(pm[0], " ").replace(/[,\t]+/g, ",").split(",").map(s => s.trim()).filter(Boolean);
+          const name = rem[0] || "";
+          if (!name) { bad.push(line); return; }
+          const langRaw = (rem[1] || "").toLowerCase();
+          const lang = langRaw.includes("both") || langRaw.includes("+") ? "Marathi+Hindi" : langRaw.startsWith("hi") ? "Hindi" : langRaw.startsWith("en") ? "English" : "Marathi";
+          const norm = normalizePhone(phone);
+          if (seen.has(norm) || state.patients.some(p => normalizePhone(p.phone) === norm)) { dups.push(name); return; }
+          seen.add(norm);
+          valid.push({ studyId: sm ? sm[1].toUpperCase() : null, name, phone: digits.length === 10 ? digits : phone, lang, enrollmentDate: dm ? dm[1] : localDateKey(new Date()) });
+        });
+        return { valid, dups, bad };
+      }
+      document.getElementById("btn-bulk-import").addEventListener("click", () => { document.getElementById("import-raw").value = ""; document.getElementById("import-preview").textContent = ""; openModal("modal-import"); });
+      document.getElementById("import-raw").addEventListener("input", e => {
+        const { valid, dups, bad } = parseBulk(e.target.value);
+        document.getElementById("import-preview").textContent = `${valid.length} ready · ${dups.length} duplicates skipped · ${bad.length} invalid`;
+      });
+      document.getElementById("btn-confirm-import").addEventListener("click", () => {
+        const { valid } = parseBulk(document.getElementById("import-raw").value);
+        if (!valid.length) { showToast("No valid rows", "warning"); return; }
+        valid.forEach(item => {
+          state.patients.push({
+            id: uid("p"), studyId: item.studyId || nextStudyIdSuggestion(), name: item.name, greeting: item.name.split(/\s+/)[0],
+            phone: item.phone, lang: item.lang, enrollmentDate: item.enrollmentDate, lastSentMsgNo: 0,
+            followUpDate: dateOffsetISO(30), soberSince: "", msgConsent: true, privacyCoached: false, crisisExplained: false,
+            caregiverName: "", caregiverPhone: "", caregiverConsent: false, optedOut: false, active: true, notes: "Imported"
+          });
+        });
+        saveState(); closeModal("modal-import"); renderHeader(); renderRoster(); showToast(`Imported ${valid.length}`);
+      });
+
+      // Exact Drive Sheet1 CSV Export (Columns A:P)
+      document.getElementById("btn-export-sheet1").addEventListener("click", () => {
+        const rows = [["Study ID", "Phone", "Language", "Week", "Raw Draft", "Approved Message", "Status", "WhatsApp Link", "WhatsApp Link (API Fallback)", "Sent Timestamp", "Msg_No", "Enrollment_Date", "Custom_Edit", "Patient Name", "Last_Sent_Msg_No", "Dispatch_Alert"]];
+        state.patients.forEach(p => {
+          const w = computeWeek(p.enrollmentDate), nm = nextMsgNo(p);
+          const msgObj = nm ? getBankMsg(nm) : null;
+          const raw = msgObj ? composeRawDraft(p, msgObj, null, false) : "";
+          const d = state.drafts[p.id];
+          const app = d && d.msgNo === nm ? d.text : (d && d.approved ? raw : "");
+          const today = getLastSentToday(p.id);
+          rows.push([
+            p.studyId, normalizePhone(p.phone), p.lang, w, raw, app,
+            today ? "Sent" : (d && d.approved ? "Approved" : "Pending"),
+            msgObj ? buildWaLink(p.phone, app || raw, "desktop") : "",
+            msgObj ? buildWaLink(p.phone, app || raw, "wa_me") : "",
+            today ? today.sentTimestamp : "", nm || "", p.enrollmentDate,
+            d && d.customEdit ? "Yes" : "No", p.name, p.lastSentMsgNo || 0, getDispatchAlert(p)
+          ]);
+        });
+        downloadCSV("Sheet1_ADS_WhatsApp_Master.csv", rows); showToast("Exported Sheet1 CSV (A:P)");
+      });
+
+      // Dispatch Queue Events
+      document.getElementById("q-phase-filter").addEventListener("change", renderDispatchQueue);
+      document.getElementById("q-lang-override").addEventListener("change", renderDispatchQueue);
+      document.getElementById("q-link-mode").addEventListener("change", e => { state.settings.linkMode = e.target.value; saveState(); renderHeader(); renderDispatchQueue(); });
+      document.getElementById("q-skip-today").addEventListener("change", e => { state.settings.skipSentToday = e.target.checked; saveState(); renderHeader(); renderDispatchQueue(); });
+      document.getElementById("q-hide-sent").addEventListener("change", e => { state.settings.hideSentToday = e.target.checked; saveState(); renderDispatchQueue(); });
+      document.getElementById("q-include-helpline").addEventListener("change", e => { state.settings.includeHelpline = e.target.checked; saveState(); renderDispatchQueue(); });
+
+      document.getElementById("btn-approve-all").addEventListener("click", () => {
+        const langOv = document.getElementById("q-lang-override").value;
+        let cnt = 0;
+        state.patients.filter(p => p.active && !p.optedOut && nextMsgNo(p) !== null && !getLastSentToday(p.id)).forEach(p => {
+          const msgNo = nextMsgNo(p), raw = composeRawDraft(p, getBankMsg(msgNo), langOv, false);
+          if (!state.drafts[p.id] || state.drafts[p.id].msgNo !== msgNo) {
+            state.drafts[p.id] = { msgNo, text: raw, approved: true, customEdit: false, useCaregiver: false };
+          } else state.drafts[p.id].approved = true;
+          cnt++;
+        });
+        saveState(); renderDispatchQueue(); showToast(`Approved ${cnt} due draft(s)`);
+      });
+
+      function openDraftModal(pid) {
+        const p = state.patients.find(x => x.id === pid); if (!p) return;
+        const msgNo = nextMsgNo(p); if (!msgNo) return;
+        const msgObj = getBankMsg(msgNo);
+        const saved = state.drafts[pid];
+        const useCg = canUseCg(p) && saved && saved.useCaregiver;
+        const raw = composeRawDraft(p, msgObj, document.getElementById("q-lang-override").value, useCg);
+        const text = saved && saved.msgNo === msgNo && saved.customEdit ? saved.text : raw;
+        draftCtx = { patientId: pid, msgNo, rawText: raw, useCaregiver: useCg };
+        document.getElementById("draft-title").textContent = `${p.studyId} · ${p.name}`;
+        document.getElementById("draft-subtitle").textContent = `Week ${computeWeek(p.enrollmentDate)} · Msg #${msgNo} (${msgObj.theme}: ${msgObj.label})`;
+        document.getElementById("draft-textarea").value = text;
+        document.getElementById("draft-edit-flag").textContent = text !== raw ? "Custom Edit = Yes (logged in Sent_Log)" : "Using locked Message_Bank text";
+        document.getElementById("btn-draft-wa").href = buildWaLink(useCg ? p.caregiverPhone : p.phone, text);
+        const sw = document.getElementById("draft-cg-switch");
+        if (canUseCg(p)) {
+          sw.classList.remove("hidden");
+          sw.innerHTML = `<button type="button" class="chip-btn" data-dcg="0" data-active="${!useCg}">Patient</button><button type="button" class="chip-btn" data-dcg="1" data-active="${useCg}">Caregiver (${esc(p.caregiverName || "Family")})</button>`;
+        } else sw.classList.add("hidden");
+        openModal("modal-draft");
+      }
+
+      document.getElementById("draft-cg-switch").addEventListener("click", e => {
+        const b = e.target.closest("[data-dcg]"); if (!b || !draftCtx) return;
+        const p = state.patients.find(x => x.id === draftCtx.patientId);
+        state.drafts[p.id] = { ...(state.drafts[p.id] || { msgNo: draftCtx.msgNo }), useCaregiver: b.getAttribute("data-dcg") === "1", customEdit: false };
+        openDraftModal(p.id); renderDispatchQueue();
+      });
+      document.getElementById("draft-textarea").addEventListener("input", e => {
+        if (!draftCtx) return;
+        const p = state.patients.find(x => x.id === draftCtx.patientId);
+        const edited = e.target.value !== draftCtx.rawText;
+        document.getElementById("draft-edit-flag").textContent = edited ? "Custom Edit = Yes" : "Using locked Message_Bank text";
+        document.getElementById("btn-draft-wa").href = buildWaLink(draftCtx.useCaregiver ? p.caregiverPhone : p.phone, e.target.value);
+      });
+      document.getElementById("btn-draft-revert").addEventListener("click", () => {
+        if (!draftCtx) return;
+        document.getElementById("draft-textarea").value = draftCtx.rawText;
+        document.getElementById("draft-edit-flag").textContent = "Using locked Message_Bank text";
+      });
+      document.getElementById("btn-draft-copy").addEventListener("click", () => copyText(document.getElementById("draft-textarea").value, "Copied"));
+      document.getElementById("btn-draft-listen").addEventListener("click", () => speakText(document.getElementById("draft-textarea").value, "Marathi"));
+      document.getElementById("btn-draft-approve").addEventListener("click", () => {
+        if (!draftCtx) return;
+        const txt = document.getElementById("draft-textarea").value;
+        state.drafts[draftCtx.patientId] = { msgNo: draftCtx.msgNo, text: txt, approved: true, customEdit: txt !== draftCtx.rawText, useCaregiver: draftCtx.useCaregiver };
+        saveState(); closeModal("modal-draft"); renderDispatchQueue(); showToast("Approved");
+      });
+      document.getElementById("btn-draft-wa").addEventListener("click", () => {
+        if (!draftCtx) return;
+        const p = state.patients.find(x => x.id === draftCtx.patientId);
+        const txt = document.getElementById("draft-textarea").value;
+        logDispatch(p, draftCtx.msgNo, txt, txt !== draftCtx.rawText, draftCtx.useCaregiver);
+      });
+
+      document.getElementById("dispatch-list").addEventListener("click", e => {
+        const el = e.target.closest("[data-qact]"); if (!el) return;
+        const act = el.getAttribute("data-qact"), id = el.getAttribute("data-id");
+        const p = state.patients.find(x => x.id === id); if (!p) return;
+        const msgNo = nextMsgNo(p); if (!msgNo) return;
+        const saved = state.drafts[id];
+        const useCg = canUseCg(p) && saved && saved.useCaregiver;
+        const raw = composeRawDraft(p, getBankMsg(msgNo), document.getElementById("q-lang-override").value, useCg);
+        const text = saved && saved.msgNo === msgNo && saved.customEdit ? saved.text : raw;
+
+        if (act === "approve") {
+          state.drafts[id] = { msgNo, text, approved: !(saved && saved.msgNo === msgNo && saved.approved), customEdit: !!(saved && saved.customEdit), useCaregiver: useCg };
+          saveState(); renderDispatchQueue();
+        } else if (act === "edit") openDraftModal(id);
+        else if (act === "mark") {
+          const today = getLastSentToday(id);
+          if (today) {
+            state.sentLog = state.sentLog.filter(l => l.logId !== today.logId);
+            if ((p.lastSentMsgNo || 0) === today.msgNo) p.lastSentMsgNo = Math.max(0, today.msgNo - 1);
+            saveState(); renderHeader(); renderDispatchQueue(); showToast("Undone");
+          } else { logDispatch(p, msgNo, text, text !== raw, useCg); showToast(`Logged Msg #${msgNo} for ${p.studyId}`); }
+        } else if (act === "wa") { logDispatch(p, msgNo, text, text !== raw, useCg); }
+      });
+
+      // Batch Runner
+      function stopBatchTimer() { if (batchState.timerId) { clearInterval(batchState.timerId); batchState.timerId = null; } document.getElementById("batch-cooldown-bar").classList.add("hidden"); }
+      function startCooldown() {
+        const s = parseInt(state.settings.batchCooldownSec, 10) || 0; if (s <= 0) return;
+        stopBatchTimer(); batchState.cooldownLeft = s;
+        document.getElementById("batch-cooldown-bar").classList.remove("hidden");
+        document.getElementById("batch-cooldown-text").textContent = `Pacing cooldown: ${batchState.cooldownLeft}s`;
+        batchState.timerId = setInterval(() => { batchState.cooldownLeft--; if (batchState.cooldownLeft <= 0) stopBatchTimer(); else document.getElementById("batch-cooldown-text").textContent = `Pacing cooldown: ${batchState.cooldownLeft}s`; }, 1000);
+      }
+      function renderBatch() {
+        const p = batchState.list[batchState.index]; if (!p) { closeModal("modal-batch"); return; }
+        const msgNo = nextMsgNo(p), obj = getBankMsg(msgNo);
+        const text = composeRawDraft(p, obj, document.getElementById("q-lang-override").value, false);
+        document.getElementById("batch-counter").textContent = `Participant ${batchState.index + 1} of ${batchState.list.length}`;
+        document.getElementById("batch-progress-bar").style.width = `${Math.round(((batchState.index + 1) / batchState.list.length) * 100)}%`;
+        document.getElementById("batch-meta").innerHTML = `<span class="badge-soft font-mono font-semibold">${esc(p.studyId)}</span><span class="font-semibold">${esc(p.name)}</span><span class="badge-soft">Wk ${computeWeek(p.enrollmentDate)} · Msg #${msgNo}</span><span class="badge-soft">${esc(obj.theme)}</span>`;
+        document.getElementById("batch-textarea").value = text;
+        document.getElementById("btn-batch-wa").href = buildWaLink(p.phone, text);
+        document.getElementById("btn-batch-prev").disabled = batchState.index === 0;
+        document.getElementById("btn-batch-mark-next").textContent = batchState.index === batchState.list.length - 1 ? "Log Sent & Finish" : "Log Sent & Next →";
+      }
+      document.getElementById("btn-start-batch").addEventListener("click", () => {
+        const pending = state.patients.filter(p => p.active && !p.optedOut && nextMsgNo(p) !== null && !(state.settings.skipSentToday && getLastSentToday(p.id)));
+        if (!pending.length) { showToast("No pending participants due today", "warning"); return; }
+        batchState = { list: pending, index: 0, timerId: null, cooldownLeft: 0 }; stopBatchTimer(); renderBatch(); openModal("modal-batch");
+      });
+      document.getElementById("btn-close-batch").addEventListener("click", () => { stopBatchTimer(); closeModal("modal-batch"); });
+      document.getElementById("btn-skip-cooldown").addEventListener("click", stopBatchTimer);
+      document.getElementById("batch-textarea").addEventListener("input", e => { const p = batchState.list[batchState.index]; if (p) document.getElementById("btn-batch-wa").href = buildWaLink(p.phone, e.target.value); });
+      document.getElementById("btn-batch-prev").addEventListener("click", () => { if (batchState.index > 0) { batchState.index--; renderBatch(); } });
+      document.getElementById("btn-batch-skip").addEventListener("click", () => { if (batchState.index < batchState.list.length - 1) { batchState.index++; renderBatch(); } else { stopBatchTimer(); closeModal("modal-batch"); } });
+      document.getElementById("btn-batch-listen").addEventListener("click", () => speakText(document.getElementById("batch-textarea").value, "Marathi"));
+      document.getElementById("btn-batch-mark-next").addEventListener("click", () => {
+        const p = batchState.list[batchState.index];
+        if (p) logDispatch(p, nextMsgNo(p), document.getElementById("batch-textarea").value, false, false);
+        if (batchState.index >= batchState.list.length - 1) { stopBatchTimer(); closeModal("modal-batch"); showToast("Batch complete!"); }
+        else { batchState.index++; renderBatch(); }
+      });
+      document.getElementById("btn-batch-wa").addEventListener("click", () => {
+        const p = batchState.list[batchState.index];
+        if (p) logDispatch(p, nextMsgNo(p), document.getElementById("batch-textarea").value, false, false);
+        startCooldown();
+      });
+
+      // Bank events
+      document.getElementById("bank-search").addEventListener("input", renderBank);
+      document.getElementById("bank-phase-filter").addEventListener("change", renderBank);
+      document.getElementById("bank-list").addEventListener("click", e => {
+        const el = e.target.closest("[data-bact]"); if (!el) return;
+        const m = state.messageBank.find(x => x.id === el.getAttribute("data-id")); if (!m) return;
+        const a = el.getAttribute("data-bact");
+        if (a === "toggle-cvi") { m.approvalStatus = m.approvalStatus === "CVI Approved" ? "Pending Review" : "CVI Approved"; saveState(); renderBank(); }
+        if (a === "listen-mr") speakText(m.mr, "Marathi");
+        if (a === "listen-hi") speakText(m.hi, "Hindi");
+      });
+
+      // Sent Log events & export (exact Drive Sent_Log headers + Receipt_Read_Proxy)
+      document.getElementById("log-list").addEventListener("change", e => {
+        const sel = e.target.closest("[data-lact='receipt']"); if (!sel) return;
+        const row = state.sentLog.find(r => r.logId === sel.getAttribute("data-id"));
+        if (row) { row.receiptProxy = sel.value; saveState(); showToast(`Updated receipt status: ${sel.value}`); }
+      });
+      document.getElementById("btn-export-sent-log").addEventListener("click", () => {
+        const rows = [["Log_ID", "Sent_Timestamp", "Study_ID", "Week", "Msg_No", "Language", "Custom_Edited", "Dispatch_Source", "Source_Tab", "Receipt_Read_Proxy"]];
+        state.sentLog.forEach(l => rows.push([l.logId, l.sentTimestamp, l.studyId, l.week, l.msgNo, l.language, l.customEdited ? "Yes" : "No", l.dispatchSource, l.sourceTab, l.receiptProxy || "Unknown"]));
+        downloadCSV("Sent_Log_ADS_WhatsApp.csv", rows); showToast("Exported Sent_Log CSV");
+      });
+      document.getElementById("btn-clear-log").addEventListener("click", e => {
+        if (!confirmClearLog) { confirmClearLog = true; e.target.textContent = "Confirm Clear"; setTimeout(() => { confirmClearLog = false; e.target.textContent = "Clear Log"; }, 3000); return; }
+        state.sentLog = []; confirmClearLog = false; e.target.textContent = "Clear Log"; saveState(); renderSentLog();
+      });
+
+      // Screening Log events
+      document.getElementById("form-screening").addEventListener("submit", e => {
+        e.preventDefault();
+        state.screeningLog.push({
+          id: uid("scr"), screenId: document.getElementById("scr-id").value.trim().toUpperCase(),
+          date: document.getElementById("scr-date").value || localDateKey(new Date()),
+          outcome: document.getElementById("scr-outcome").value,
+          reason: document.getElementById("scr-outcome").value === "Enrolled" ? "None" : document.getElementById("scr-reason").value
+        });
+        saveState(); renderScreening(); showToast("Screening entry logged");
+      });
+      document.getElementById("screening-list").addEventListener("click", e => {
+        const b = e.target.closest("[data-sact='del']"); if (!b) return;
+        state.screeningLog = state.screeningLog.filter(x => x.id !== b.getAttribute("data-id"));
+        saveState(); renderScreening();
+      });
+      document.getElementById("btn-export-screening").addEventListener("click", () => {
+        const rows = [["Screen_ID", "Date", "Outcome", "Exclusion_Reason"]];
+        state.screeningLog.forEach(s => rows.push([s.screenId, s.date, s.outcome, s.reason]));
+        downloadCSV("CONSORT_Screening_Log.csv", rows); showToast("Exported Screening CSV");
+      });
+
+      // De-identified Audit CSV
+      document.getElementById("btn-export-audit").addEventListener("click", () => {
+        const rows = [["Study_ID", "Language", "Week", "Last_Sent_Msg_No", "Expected_Due", "Fidelity_Pct", "Privacy_Coached", "Opted_Out", "Verified_Receipts"]];
+        state.patients.forEach(p => {
+          const w = computeWeek(p.enrollmentDate), exp = Math.min(24, w * 2), sent = p.lastSentMsgNo || 0;
+          const ver = state.sentLog.filter(l => l.patientId === p.id && ["Delivered", "Read", "Self-reported Read"].includes(l.receiptProxy)).length;
+          rows.push([p.studyId, p.lang, w, sent, exp, exp ? Math.round((sent / exp) * 100) : 100, p.privacyCoached ? "Yes" : "No", p.optedOut ? "Yes" : "No", ver]);
+        });
+        downloadCSV("ADS_Deidentified_Fidelity_Audit.csv", rows); showToast("Exported Audit CSV");
+      });
+
+      // Settings & Backups
+      document.getElementById("btn-save-settings").addEventListener("click", () => {
+        state.settings.clinicName = document.getElementById("s-clinic").value.trim() || "GMCH Nagpur";
+        state.settings.pinCode = document.getElementById("s-pin").value.trim() || "440003";
+        state.settings.guideName = document.getElementById("s-guide").value.trim();
+        state.settings.hodName = document.getElementById("s-hod").value.trim();
+        state.settings.armATarget = Math.max(1, parseInt(document.getElementById("s-target").value, 10) || 60);
+        state.settings.helplineNumber = document.getElementById("s-helpline").value.trim() || "14416";
+        state.settings.batchCooldownSec = parseInt(document.getElementById("s-cooldown").value, 10) || 0;
+        state.settings.countryCode = document.getElementById("s-cc").value.replace(/\D/g, "") || "91";
+        state.settings.piiPurgeDate = document.getElementById("s-purge-date").value;
+        saveState(); renderHeader(); renderSettings(); showToast("Settings saved");
+      });
+      document.getElementById("btn-reset-demo").addEventListener("click", e => {
+        if (!confirmResetDemo) { confirmResetDemo = true; e.target.textContent = "Confirm Reset"; setTimeout(() => { confirmResetDemo = false; e.target.textContent = "Reset Demo Data"; }, 3000); return; }
+        state = buildDefaultState(); confirmResetDemo = false; e.target.textContent = "Reset Demo Data"; saveState(); switchTab("roster"); showToast("Demo data reset");
+      });
+      document.getElementById("btn-copy-crisis-sop").addEventListener("click", () => copyText(document.getElementById("crisis-sop-text").value, "Crisis auto-reply copied"));
+      document.getElementById("btn-backup-json").addEventListener("click", () => { downloadFile(`ads_rct_backup_${localDateKey(new Date())}.json`, JSON.stringify(state, null, 2), "application/json"); showToast("Backup exported"); });
+      document.getElementById("input-restore-json").addEventListener("change", e => {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try { const p = JSON.parse(String(r.result || "")); if (!Array.isArray(p.patients)) throw new Error("bad"); state = { ...buildDefaultState(), ...p }; saveState(); switchTab("roster"); showToast("Backup restored"); }
+          catch (err) { showToast("Invalid backup file", "error"); }
+          e.target.value = "";
+        };
+        r.readAsText(f);
+      });
+      document.getElementById("btn-download-html").addEventListener("click", () => { downloadFile("ads_rct_gmch_nagpur.html", "<!DOCTYPE html>\n" + document.documentElement.outerHTML, "text/html;charset=utf-8;"); showToast("Downloaded HTML"); });
+
+      // ---------- Supabase Multi-Device Sync (Native REST, zero CDN) ----------
+      const SB_CFG_KEY = "ads_rct_sb_config_v1";
+      const SB_SES_KEY = "ads_rct_sb_session_v1";
+
+      let sbCfg = (() => { try { return { url: "https://unnbgvcafdwvppbyhrzo.supabase.co", anonKey: "sb_publishable_ocRKVJzcgReIFlb_ZqnYhA_twi6vB0s", autoSync: true, ...JSON.parse(localStorage.getItem(SB_CFG_KEY) || "{}") }; } catch (e) { return { url: "https://unnbgvcafdwvppbyhrzo.supabase.co", anonKey: "sb_publishable_ocRKVJzcgReIFlb_ZqnYhA_twi6vB0s", autoSync: true }; } })();
+      let sbSession = (() => { try { return JSON.parse(localStorage.getItem(SB_SES_KEY) || "null"); } catch (e) { return null; } })();
+      let sbBusy = false;
+
+      function saveSbCfg() { try { localStorage.setItem(SB_CFG_KEY, JSON.stringify(sbCfg)); } catch (e) {} }
+      function saveSbSession() { try { if (sbSession) localStorage.setItem(SB_SES_KEY, JSON.stringify(sbSession)); else localStorage.removeItem(SB_SES_KEY); } catch (e) {} }
+      function sbBase() { return String(sbCfg.url || "").trim().replace(/\/+$/, ""); }
+      function setSbFeedback(msg, tone) {
+        const el = document.getElementById("sb-feedback");
+        if (!el) return;
+        if (!msg) { el.classList.add("hidden"); return; }
+        el.classList.remove("hidden"); el.textContent = msg;
+        el.style.borderColor = tone === "error" ? "var(--error)" : tone === "success" ? "var(--success)" : tone === "warning" ? "var(--warning)" : "var(--border)";
+        el.style.color = tone === "error" ? "var(--error)" : tone === "success" ? "var(--success)" : "var(--foreground)";
+      }
+
+      function renderSupabaseUI() {
+        const hdr = document.getElementById("header-sync-badge");
+        const badge = document.getElementById("sb-status-badge");
+        const authForm = document.getElementById("sb-auth-form");
+        const sesInfo = document.getElementById("sb-session-info");
+        const btnSignIn = document.getElementById("btn-sb-signin");
+        const urlEl = document.getElementById("sb-url");
+        const anonEl = document.getElementById("sb-anon");
+        const autoEl = document.getElementById("sb-auto-sync");
+
+        if (urlEl && !urlEl.value) urlEl.value = sbCfg.url || "";
+        if (anonEl && !anonEl.value) anonEl.value = sbCfg.anonKey || "";
+        if (autoEl) autoEl.checked = sbCfg.autoSync !== false;
+
+        if (sbSession && sbSession.accessToken) {
+          const email = sbSession.user?.email || "Signed in";
+          const role = sbSession.role || "staff";
+          if (hdr) { hdr.textContent = `☁ Synced`; hdr.style.color = "var(--success)"; hdr.style.borderColor = "var(--success)"; }
+          if (badge) { badge.textContent = `Connected (${role})`; badge.style.color = "var(--success)"; badge.style.borderColor = "var(--success)"; }
+          if (authForm) authForm.classList.add("hidden");
+          if (sesInfo) sesInfo.classList.remove("hidden");
+          if (btnSignIn) btnSignIn.classList.add("hidden");
+          const txt = document.getElementById("sb-user-text");
+          if (txt) txt.textContent = `${email} · role: ${role}`;
+        } else {
+          if (hdr) { hdr.textContent = "Local only · Sign in"; hdr.style.color = "var(--muted-foreground)"; hdr.style.borderColor = "var(--border)"; }
+          if (badge) { badge.textContent = "Disconnected"; badge.style.color = "var(--muted-foreground)"; badge.style.borderColor = "var(--border)"; }
+          if (authForm) authForm.classList.remove("hidden");
+          if (sesInfo) sesInfo.classList.add("hidden");
+          if (btnSignIn) btnSignIn.classList.remove("hidden");
+        }
+      }
+
+      async function sbEnsureToken() {
+        if (!sbSession || !sbSession.accessToken) throw new Error("Not signed in");
+        const nowSec = Math.floor(Date.now() / 1000);
+        if (sbSession.expiresAt && sbSession.expiresAt - nowSec < 60 && sbSession.refreshToken) {
+          const res = await fetch(`${sbBase()}/auth/v1/token?grant_type=refresh_token`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", apikey: sbCfg.anonKey },
+            body: JSON.stringify({ refresh_token: sbSession.refreshToken })
+          });
+          if (!res.ok) { sbSession = null; saveSbSession(); renderSupabaseUI(); throw new Error("Session expired—sign in again"); }
+          const data = await res.json();
+          sbSession = { ...sbSession, accessToken: data.access_token, refreshToken: data.refresh_token, expiresAt: Math.floor(Date.now() / 1000) + (data.expires_in || 3600), user: data.user || sbSession.user };
+          saveSbSession();
+        }
+        return sbSession.accessToken;
+      }
+
+      async function sbRest(path, opts) {
+        const token = await sbEnsureToken();
+        const res = await fetch(`${sbBase()}/rest/v1/${path}`, {
+          ...(opts || {}),
+          headers: {
+            apikey: sbCfg.anonKey,
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+            ...((opts && opts.headers) || {})
+          }
+        });
+        if (!res.ok) {
+          const txt = await res.text();
+          throw new Error(`HTTP ${res.status}: ${txt.slice(0, 180)}`);
+        }
+        const ct = res.headers.get("content-type") || "";
+        return ct.includes("json") ? res.json() : null;
+      }
+
+      async function sbLoadProfile() {
+        const rows = await sbRest(`staff_profiles?user_id=eq.${encodeURIComponent(sbSession.user.id)}&select=clinic_id,full_name,role`);
+        if (rows && rows[0]) {
+          sbSession.clinicId = rows[0].clinic_id;
+          sbSession.role = rows[0].role;
+          saveSbSession();
+        } else {
+          throw new Error("No staff_profiles row found for this user. Link your user_id to a clinic in Supabase SQL Editor.");
+        }
+      }
+
+      async function sbPullAll(quiet) {
+        if (sbBusy || !sbSession) return;
+        sbBusy = true;
+        try {
+          if (!sbSession.clinicId) await sbLoadProfile();
+          if (sbSession.role === "assessor_blinded") {
+            setSbFeedback("Signed in as blinded assessor — Arm A dispatch tables are blocked by RLS as designed.", "warning");
+            renderSupabaseUI(); return;
+          }
+          const [clinics, bank, patients, logs, scr] = await Promise.all([
+            sbRest(`clinics?id=eq.${encodeURIComponent(sbSession.clinicId)}&select=*`),
+            sbRest(`message_bank?order=msg_no.asc&select=*`),
+            sbRest(`patients?clinic_id=eq.${encodeURIComponent(sbSession.clinicId)}&order=study_id.asc&select=*`),
+            sbRest(`send_log?clinic_id=eq.${encodeURIComponent(sbSession.clinicId)}&order=sent_at.asc&select=*`),
+            sbRest(`screening_log?clinic_id=eq.${encodeURIComponent(sbSession.clinicId)}&order=screened_date.asc&select=*`)
+          ]);
+
+          if (clinics && clinics[0]) {
+            const c = clinics[0];
+            state.settings.clinicName = c.name || state.settings.clinicName;
+            state.settings.pinCode = c.pin_code || state.settings.pinCode;
+            state.settings.guideName = c.guide_name || state.settings.guideName;
+            state.settings.hodName = c.hod_name || state.settings.hodName;
+            state.settings.armATarget = c.arm_a_target || state.settings.armATarget;
+            state.settings.helplineNumber = c.helpline_number || state.settings.helplineNumber;
+            state.settings.piiPurgeDate = c.pii_purge_date || state.settings.piiPurgeDate;
+          }
+          if (bank && bank.length) {
+            const supp = state.messageBank.filter(m => m.supplemental);
+            state.messageBank = [
+              ...bank.map(r => ({
+                id: `mb${r.msg_no}`, msgNo: r.msg_no, week: r.week, phase: r.phase, theme: r.modality,
+                targetStage: r.target_stage || "", label: r.construct, sourceBook: r.source_book || "",
+                en: r.body_en, mr: r.body_mr, hi: r.body_hi, approvalStatus: r.cvi_approval_status || "Pending Review",
+                reviewNotes: r.hitl_review_notes || "", culturalAdaptation: r.cultural_adaptation ? "Yes" : "No", supplemental: false
+              })),
+              ...supp
+            ];
+          }
+          if (patients) {
+            state.patients = patients.map(r => ({
+              id: r.id, studyId: r.study_id, name: r.full_name, greeting: r.greeting_name || r.full_name.split(/\s+/)[0],
+              phone: (r.phone_e164 || "").replace(/^\+91/, "").replace(/^\+/, ""),
+              lang: r.preferred_lang, enrollmentDate: r.enrollment_date, lastSentMsgNo: r.last_sent_msg_no || 0,
+              followUpDate: r.follow_up_date || "", soberSince: r.sober_since || "",
+              msgConsent: !!r.messaging_consent, privacyCoached: !!r.privacy_coached, crisisExplained: !!r.crisis_boundary_explained,
+              caregiverName: r.caregiver_name || "", caregiverPhone: (r.caregiver_phone_e164 || "").replace(/^\+91/, "").replace(/^\+/, ""),
+              caregiverConsent: !!r.caregiver_consent, optedOut: !!r.opted_out, active: !!r.active, notes: r.notes || ""
+            }));
+          }
+          if (logs) {
+            state.sentLog = logs.map(r => ({
+              logId: r.id, sentTimestamp: r.sent_at, patientId: r.patient_id, studyId: r.study_id,
+              week: r.week, msgNo: r.msg_no, modality: "", language: r.language,
+              customEdited: !!r.custom_edited, recipientType: r.recipient_type,
+              dispatchSource: r.dispatch_source, sourceTab: "Supabase",
+              receiptProxy: r.receipt_read_proxy || "Unknown", message: r.message_body
+            }));
+          }
+          if (scr) {
+            state.screeningLog = scr.map(r => ({ id: r.id, screenId: r.screen_id, date: r.screened_date, outcome: r.outcome, reason: r.exclusion_reason }));
+          }
+          saveState(true);
+          renderSupabaseUI();
+          switchTab(activeTab);
+          if (!quiet) { setSbFeedback(`Synced down: ${state.patients.length} patients, ${state.sentLog.length} logs, ${state.screeningLog.length} screens.`, "success"); showToast("Cloud sync complete"); }
+        } catch (err) {
+          setSbFeedback(`Pull failed: ${err.message}`, "error");
+          if (!quiet) showToast("Cloud pull failed", "error");
+        } finally { sbBusy = false; }
+      }
+
+      async function sbPushLocal() {
+        if (sbBusy || !sbSession) return;
+        sbBusy = true;
+        try {
+          if (!sbSession.clinicId) await sbLoadProfile();
+          if (sbSession.role === "assessor_blinded") throw new Error("Blinded assessor role cannot push Arm A data.");
+          const cid = sbSession.clinicId;
+
+          const pPayload = state.patients.filter(p => !(p.notes || "").toLowerCase().includes("demo entry")).map(p => ({
+            clinic_id: cid, study_id: p.studyId, full_name: p.name, greeting_name: p.greeting || p.name.split(/\s+/)[0],
+            phone_e164: `+${normalizePhone(p.phone)}`, preferred_lang: p.lang, enrollment_date: p.enrollmentDate || localDateKey(new Date()),
+            last_sent_msg_no: p.lastSentMsgNo || 0, follow_up_date: p.followUpDate || null, sober_since: p.soberSince || null,
+            messaging_consent: p.msgConsent !== false, privacy_coached: !!p.privacyCoached, crisis_boundary_explained: !!p.crisisExplained,
+            caregiver_name: p.caregiverName || null,
+            caregiver_phone_e164: p.caregiverPhone ? `+${normalizePhone(p.caregiverPhone)}` : null,
+            caregiver_consent: !!p.caregiverConsent, opted_out: !!p.optedOut, active: !!p.active, notes: p.notes || null
+          }));
+          let cloudPatientMap = {};
+          if (pPayload.length) {
+            const upserted = await sbRest("patients?on_conflict=clinic_id,study_id", {
+              method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+              body: JSON.stringify(pPayload)
+            });
+            (upserted || []).forEach(r => { cloudPatientMap[r.study_id] = r; });
+          }
+
+          // Push local send_log rows not yet assigned a Supabase UUID (sourceTab !== "Supabase")
+          const pendingLogs = state.sentLog.filter(l => l.sourceTab !== "Supabase" && cloudPatientMap[l.studyId] && l.msgNo);
+          let pushedLogs = 0;
+          if (pendingLogs.length) {
+            const lPayload = pendingLogs.map(l => {
+              const cp = cloudPatientMap[l.studyId];
+              return {
+                clinic_id: cid, patient_id: cp.id, study_id: l.studyId,
+                week: l.week || 1, msg_no: l.msgNo, language: l.language || cp.preferred_lang,
+                custom_edited: !!l.customEdited, recipient_type: l.recipientType || "patient",
+                recipient_phone_e164: (l.recipientType === "caregiver" && cp.caregiver_phone_e164) ? cp.caregiver_phone_e164 : cp.phone_e164,
+                message_body: l.message || "", dispatch_source: l.dispatchSource || "wa_me",
+                delivery_status: "sent", receipt_read_proxy: l.receiptProxy || "Unknown",
+                sent_local_date: localDateKey(new Date(l.sentTimestamp)), sent_at: l.sentTimestamp
+              };
+            });
+            await sbRest("send_log", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(lPayload) });
+            pendingLogs.forEach(l => { l.sourceTab = "Supabase"; });
+            pushedLogs = pendingLogs.length;
+            saveState(true);
+          }
+
+          const sPayload = state.screeningLog.map(s => ({
+            clinic_id: cid, screen_id: s.screenId, screened_date: s.date || localDateKey(new Date()),
+            outcome: s.outcome, exclusion_reason: s.reason || "None"
+          }));
+          if (sPayload.length) {
+            await sbRest("screening_log?on_conflict=clinic_id,screen_id", {
+              method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+              body: JSON.stringify(sPayload)
+            });
+          }
+
+          await sbRest(`clinics?id=eq.${encodeURIComponent(cid)}`, {
+            method: "PATCH", headers: { Prefer: "return=minimal" },
+            body: JSON.stringify({
+              name: state.settings.clinicName, pin_code: state.settings.pinCode,
+              guide_name: state.settings.guideName, hod_name: state.settings.hodName,
+              arm_a_target: state.settings.armATarget, helpline_number: state.settings.helplineNumber,
+              pii_purge_date: state.settings.piiPurgeDate || null
+            })
+          });
+
+          setSbFeedback(`Synced: ${pPayload.length} patients, ${pushedLogs} new log(s), ${sPayload.length} screens.`, "success");
+          showToast("Cloud sync complete");
+        } catch (err) {
+          setSbFeedback(`Push failed: ${err.message}`, "error");
+          showToast("Cloud push failed", "error");
+        } finally { sbBusy = false; }
+      }
+
+      document.getElementById("header-sync-badge").addEventListener("click", () => {
+        if (sbSession && sbSession.accessToken) sbPullAll(false);
+        else { switchTab("settings"); document.getElementById("supabase-card").scrollIntoView({ behavior: "smooth" }); }
+      });
+      document.getElementById("btn-header-settings").addEventListener("click", () => {
+        switchTab("settings");
+        document.getElementById("supabase-card").scrollIntoView({ behavior: "smooth" });
+      });
+      document.getElementById("sb-auto-sync").addEventListener("change", e => { sbCfg.autoSync = e.target.checked; saveSbCfg(); });
+      document.getElementById("btn-sb-signin").addEventListener("click", async () => {
+        const url = document.getElementById("sb-url").value.trim().replace(/\/+$/, "");
+        const anon = document.getElementById("sb-anon").value.trim();
+        const email = document.getElementById("sb-email").value.trim();
+        const password = document.getElementById("sb-password").value;
+        if (!url || !anon || !email || !password) { setSbFeedback("Fill Project URL, Anon/Publishable Key, email, and password.", "warning"); return; }
+        sbCfg.url = url; sbCfg.anonKey = anon; saveSbCfg();
+        setSbFeedback("Signing in…", "info");
+        try {
+          const res = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+            method: "POST", headers: { "Content-Type": "application/json", apikey: anon },
+            body: JSON.stringify({ email, password })
+          });
+          if (!res.ok) { const t = await res.text(); throw new Error(t.slice(0, 140)); }
+          const data = await res.json();
+          sbSession = { accessToken: data.access_token, refreshToken: data.refresh_token, expiresAt: Math.floor(Date.now() / 1000) + (data.expires_in || 3600), user: data.user, clinicId: null, role: null };
+          saveSbSession();
+          document.getElementById("sb-password").value = "";
+          await sbLoadProfile();
+          renderSupabaseUI();
+          await sbPullAll(false);
+        } catch (err) {
+          sbSession = null; saveSbSession(); renderSupabaseUI();
+          setSbFeedback(`Sign-in failed (check URL/key/credentials or sandbox CSP): ${err.message}`, "error");
+        }
+      });
+      document.getElementById("btn-sb-signout").addEventListener("click", async () => {
+        try { if (sbSession && sbSession.accessToken) await fetch(`${sbBase()}/auth/v1/logout`, { method: "POST", headers: { apikey: sbCfg.anonKey, Authorization: `Bearer ${sbSession.accessToken}` } }); } catch (e) {}
+        sbSession = null; saveSbSession(); renderSupabaseUI(); setSbFeedback("Signed out. App is in local-only mode.", "info");
+      });
+      document.getElementById("btn-sb-pull").addEventListener("click", () => sbPullAll(false));
+      document.getElementById("btn-sb-push").addEventListener("click", () => sbPushLocal());
+
+      // Auto-refresh on tab focus when signed in
+      window.addEventListener("focus", () => { if (sbSession && sbSession.accessToken && sbCfg.autoSync !== false) sbPullAll(true); });
+
+      if ("serviceWorker" in navigator && location.protocol === "https:") {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+      // Init
+      renderSupabaseUI();
+      switchTab("roster");
+    })();
+  </script>
+</body>
+</html>
