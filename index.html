@@ -109,6 +109,7 @@
           <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-[var(--foreground)]">ADS WhatsApp RCT Dispatch</h1>
           <span class="badge-soft text-[var(--muted-foreground)]" id="header-clinic-badge">GMCH Nagpur</span>
           <span class="badge-soft text-[var(--muted-foreground)]">ICD-11: 6C40.2</span>
+          <span class="badge-soft font-mono text-[var(--muted-foreground)]" id="header-version-badge">v2.3</span>
         </div>
         <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
           12-Week Unidirectional EN / मराठी / हिन्दी · 24-Message CVI-Locked Bank · HITL Protocol
@@ -517,6 +518,7 @@
               <button type="button" id="btn-sb-signin" class="btn-primary text-xs font-medium px-3 py-1.5 rounded-lg">Save &amp; Sign In</button>
               <button type="button" id="btn-sb-pull" class="btn-secondary text-xs font-medium px-3 py-1.5 rounded-lg">Sync Down (Pull)</button>
               <button type="button" id="btn-sb-push" class="btn-secondary text-xs font-medium px-3 py-1.5 rounded-lg">Push Local → Cloud</button>
+              <button type="button" id="btn-force-refresh" class="btn-ghost text-xs font-medium px-3 py-1.5 rounded-lg">Force Refresh App</button>
             </div>
 
             <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] cursor-pointer select-none">
@@ -2302,6 +2304,7 @@
 
       async function sbPushLocal() {
         if (sbBusy || !sbSession) return;
+        clearTimeout(sbPushTimer); sbPushTimer = null;
         sbBusy = true;
         try {
           if (!sbSession.clinicId) await sbLoadProfile();
@@ -2371,7 +2374,9 @@
             })
           });
 
-          setSbFeedback(`Synced: ${pPayload.length} patients, ${pushedLogs} new log(s), ${sPayload.length} screens.`, "success");
+          const skippedDemo = state.patients.length - pPayload.length;
+          const demoNote = skippedDemo > 0 ? ` (${skippedDemo} demo row(s) skipped)` : "";
+          setSbFeedback(`Synced: ${pPayload.length} patients${demoNote}, ${pushedLogs} new log(s), ${sPayload.length} screens.`, "success");
           showToast("Cloud sync complete");
         } catch (err) {
           setSbFeedback(`Push failed: ${err.message}`, "error");
@@ -2420,13 +2425,40 @@
       });
       document.getElementById("btn-sb-pull").addEventListener("click", () => sbPullAll(false));
       document.getElementById("btn-sb-push").addEventListener("click", () => sbPushLocal());
+      document.getElementById("btn-force-refresh").addEventListener("click", async () => {
+        try {
+          if ("caches" in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+          if ("serviceWorker" in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map(r => r.unregister()));
+          }
+        } catch (e) {}
+        const u = new URL(window.location.href);
+        u.searchParams.set("r", String(Date.now()));
+        window.location.replace(u.toString());
+      });
 
-      // Auto-refresh on tab focus when signed in
-      window.addEventListener("focus", () => { if (sbSession && sbSession.accessToken && sbCfg.autoSync !== false) sbPullAll(true); });
+      // Auto-refresh on tab focus when signed in (flush pending local push first!)
+      window.addEventListener("focus", () => {
+        if (!sbSession || !sbSession.accessToken || sbCfg.autoSync === false) return;
+        if (sbPushTimer) sbPushLocal();
+        else sbPullAll(true);
+      });
 
       if ("serviceWorker" in navigator && location.protocol === "https:") {
+        let swReloading = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (swReloading) return;
+          swReloading = true;
+          window.location.reload();
+        });
         window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./sw.js").catch(() => {});
+          navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+            .then(reg => { reg.update().catch(() => {}); })
+            .catch(() => {});
         });
       }
       // Init
