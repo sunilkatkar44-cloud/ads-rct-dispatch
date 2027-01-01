@@ -109,7 +109,7 @@
           <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-[var(--foreground)]">ADS WhatsApp RCT Dispatch</h1>
           <span class="badge-soft text-[var(--muted-foreground)]" id="header-clinic-badge">GMCH Nagpur</span>
           <span class="badge-soft text-[var(--muted-foreground)]">ICD-11: 6C40.2</span>
-          <span class="badge-soft font-mono text-[var(--muted-foreground)]" id="header-version-badge">v2.3</span>
+          <span class="badge-soft font-mono text-[var(--muted-foreground)]" id="header-version-badge">v2.4</span>
         </div>
         <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
           12-Week Unidirectional EN / मराठी / हिन्दी · 24-Message CVI-Locked Bank · HITL Protocol
@@ -189,7 +189,7 @@
             <label for="qa-study-id" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Study ID *</label>
             <input id="qa-study-id" type="text" required autocomplete="off" class="input-field !py-1.5 font-mono text-xs" placeholder="ADS-06" />
           </div>
-          <div class="sm:col-span-3">
+          <div class="sm:col-span-4">
             <label for="qa-name" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Patient Name *</label>
             <input id="qa-name" type="text" required autocomplete="off" class="input-field !py-1.5 text-sm" placeholder="Suresh Pawar" />
           </div>
@@ -210,8 +210,18 @@
             <label for="qa-enroll" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Enrollment Date</label>
             <input id="qa-enroll" type="date" class="input-field !py-1.5 !px-1.5 font-mono text-xs" />
           </div>
-          <div class="sm:col-span-1">
-            <button type="submit" class="btn-primary w-full text-xs font-medium py-[7px] px-2 rounded-lg whitespace-nowrap">+ Add</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+          <div class="sm:col-span-4">
+            <label for="qa-last-drink-days" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Last Drink (days back)</label>
+            <input id="qa-last-drink-days" type="number" min="0" step="1" inputmode="numeric" class="input-field !py-1.5 font-mono text-xs" placeholder="e.g., 0 = today, 7 = 1 wk back" />
+          </div>
+          <div class="sm:col-span-6">
+            <label for="qa-last-drink-qty" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Quantity (last drink)</label>
+            <input id="qa-last-drink-qty" type="text" class="input-field !py-1.5 text-xs" placeholder="e.g., 1 quarter / 180 ml / 3 pegs" />
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="btn-primary w-full text-xs font-medium py-[7px] px-3 rounded-lg whitespace-nowrap">+ Add Participant</button>
           </div>
         </div>
       </form>
@@ -1715,18 +1725,24 @@
         if (digits.length < 10) { fb.textContent = "Need 10-digit mobile."; fb.style.color = "var(--error)"; return; }
         if (state.patients.some(p => p.studyId.toUpperCase() === sid)) { fb.textContent = `${sid} already exists.`; fb.style.color = "var(--warning)"; return; }
         if (state.patients.some(p => normalizePhone(p.phone) === normalizePhone(phone))) { fb.textContent = "Phone already enrolled."; fb.style.color = "var(--warning)"; return; }
+        const qaLdRaw = document.getElementById("qa-last-drink-days").value.trim();
+        const qaLdParsed = qaLdRaw === "" ? null : Math.max(0, parseInt(qaLdRaw, 10));
+        const qaLd = (qaLdParsed === null || Number.isNaN(qaLdParsed)) ? null : qaLdParsed;
+        const qaQty = document.getElementById("qa-last-drink-qty").value.trim();
         state.patients.push({
           id: uid("p"), studyId: sid, name, greeting: name.split(/\s+/)[0],
           phone: digits.length === 10 ? digits : phone, lang: document.getElementById("qa-lang").value,
           enrollmentDate: document.getElementById("qa-enroll").value || localDateKey(new Date()),
-          lastSentMsgNo: 0, followUpDate: dateOffsetISO(30), soberSince: "",
-          lastDrinkDaysBack: null, lastDrinkQty: "",
+          lastSentMsgNo: 0, followUpDate: dateOffsetISO(30),
+          soberSince: qaLd !== null ? dateOffsetISO(-qaLd) : "",
+          lastDrinkDaysBack: qaLd, lastDrinkQty: qaQty,
           msgConsent: true, privacyCoached: false, crisisExplained: false,
           caregiverName: "", caregiverPhone: "", caregiverConsent: false, optedOut: false, active: true, notes: ""
         });
         saveState(); renderHeader();
         document.getElementById("qa-study-id").value = nextStudyIdSuggestion();
         document.getElementById("qa-name").value = ""; document.getElementById("qa-phone").value = "";
+        document.getElementById("qa-last-drink-days").value = ""; document.getElementById("qa-last-drink-qty").value = "";
         fb.textContent = `Added ${sid} (${state.patients.length}/${state.settings.armATarget})`; fb.style.color = "var(--success)";
         renderRoster(); document.getElementById("qa-name").focus();
       });
