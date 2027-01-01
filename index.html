@@ -629,6 +629,16 @@
         <div><label for="pf-followup" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Next OPD Date</label><input id="pf-followup" type="date" class="input-field font-mono text-xs" /></div>
         <div><label for="pf-sober" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Sober Since</label><input id="pf-sober" type="date" class="input-field font-mono text-xs" /></div>
       </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="pf-last-drink-days" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Last Drink (days back) <span class="font-normal">· auto-sets Sober Since</span></label>
+          <input id="pf-last-drink-days" type="number" min="0" step="1" inputmode="numeric" class="input-field font-mono text-xs" placeholder="e.g., 0 = today, 7 = 1 wk back" />
+        </div>
+        <div>
+          <label for="pf-last-drink-qty" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Quantity (last drink)</label>
+          <input id="pf-last-drink-qty" type="text" class="input-field text-xs" placeholder="e.g., 1 quarter / 180 ml / 3 pegs" />
+        </div>
+      </div>
 
       <div class="pt-2 border-t border-[var(--border)] space-y-2">
         <div class="text-xs font-medium">Enrollment Privacy &amp; Ethics Checklist (DPDP / IEC)</div>
@@ -1385,6 +1395,8 @@
 
         list.innerHTML = filtered.map(p => {
           const w = computeWeek(p.enrollmentDate), nm = nextMsgNo(p), al = getDispatchAlert(p);
+          const hasLd = p.lastDrinkDaysBack !== null && p.lastDrinkDaysBack !== undefined && p.lastDrinkDaysBack !== "";
+          const ldDays = hasLd ? Number(p.lastDrinkDaysBack) : null;
           const soberD = p.soberSince ? daysBetween(p.soberSince, localDateKey(new Date())) : null;
           const isConf = confirmDeletePid === p.id;
           return `<div class="card p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${p.optedOut ? "opacity-70" : ""}">
@@ -1397,6 +1409,7 @@
                 <span class="badge-soft font-mono">Sent ${p.lastSentMsgNo || 0}/24${nm ? ` → Next #${nm}` : ""}</span>
                 <span class="badge-soft" style="${al === "DUE" ? "color:var(--warning);border-color:var(--warning);" : al === "SENT TODAY" || al === "COMPLETE 24/24" ? "color:var(--success);border-color:var(--success);" : al === "OPTED OUT" ? "color:var(--error);border-color:var(--error);" : ""}">${al}</span>
                 ${soberD !== null && soberD >= 7 ? `<span class="badge-soft" style="color:var(--success);border-color:var(--success);">★ ${soberD}d sober</span>` : ""}
+                ${(hasLd || p.lastDrinkQty) ? `<span class="badge-soft" style="${hasLd && ldDays <= 7 ? "color:var(--warning);border-color:var(--warning);" : ""}">Last drink: ${hasLd ? `${ldDays}d back` : "—"}${p.lastDrinkQty ? ` · ${esc(p.lastDrinkQty)}` : ""}</span>` : ""}
               </div>
               <div class="text-xs text-[var(--muted-foreground)] flex flex-wrap gap-x-3 gap-y-0.5">
                 <span class="font-mono">${esc(fmtPhone(p.phone))}</span>
@@ -1705,6 +1718,7 @@
           phone: digits.length === 10 ? digits : phone, lang: document.getElementById("qa-lang").value,
           enrollmentDate: document.getElementById("qa-enroll").value || localDateKey(new Date()),
           lastSentMsgNo: 0, followUpDate: dateOffsetISO(30), soberSince: "",
+          lastDrinkDaysBack: null, lastDrinkQty: "",
           msgConsent: true, privacyCoached: false, crisisExplained: false,
           caregiverName: "", caregiverPhone: "", caregiverConsent: false, optedOut: false, active: true, notes: ""
         });
@@ -1715,9 +1729,24 @@
         renderRoster(); document.getElementById("qa-name").focus();
       });
 
+      document.getElementById("pf-last-drink-days").addEventListener("input", e => {
+        const raw = e.target.value.trim();
+        if (raw === "") return;
+        const d = parseInt(raw, 10);
+        if (!Number.isNaN(d) && d >= 0) {
+          document.getElementById("pf-sober").value = dateOffsetISO(-d);
+        }
+      });
+      document.getElementById("pf-sober").addEventListener("change", e => {
+        const val = e.target.value;
+        if (!val) return;
+        const d = daysBetween(val, localDateKey(new Date()));
+        if (d >= 0) document.getElementById("pf-last-drink-days").value = String(d);
+      });
+
       document.getElementById("btn-add-full").addEventListener("click", () => {
         document.getElementById("patient-modal-title").textContent = "Add Arm A Participant";
-        ["pf-id", "pf-name", "pf-phone", "pf-sober", "pf-cg-name", "pf-cg-phone", "pf-notes"].forEach(id => document.getElementById(id).value = "");
+        ["pf-id", "pf-name", "pf-phone", "pf-sober", "pf-last-drink-days", "pf-last-drink-qty", "pf-cg-name", "pf-cg-phone", "pf-notes"].forEach(id => document.getElementById(id).value = "");
         document.getElementById("pf-study-id").value = nextStudyIdSuggestion();
         document.getElementById("pf-enroll").value = localDateKey(new Date());
         document.getElementById("pf-followup").value = dateOffsetISO(30);
@@ -1735,6 +1764,8 @@
         e.preventDefault();
         const id = document.getElementById("pf-id").value;
         const name = document.getElementById("pf-name").value.trim();
+        const ldRaw = document.getElementById("pf-last-drink-days").value.trim();
+        const ldParsed = ldRaw === "" ? null : Math.max(0, parseInt(ldRaw, 10));
         const payload = {
           studyId: document.getElementById("pf-study-id").value.trim().toUpperCase(),
           name, greeting: name.split(/\s+/)[0],
@@ -1744,6 +1775,8 @@
           lastSentMsgNo: Math.max(0, Math.min(24, parseInt(document.getElementById("pf-last-msg").value, 10) || 0)),
           followUpDate: document.getElementById("pf-followup").value,
           soberSince: document.getElementById("pf-sober").value,
+          lastDrinkDaysBack: Number.isNaN(ldParsed) ? null : ldParsed,
+          lastDrinkQty: document.getElementById("pf-last-drink-qty").value.trim(),
           msgConsent: document.getElementById("pf-msg-consent").checked,
           privacyCoached: document.getElementById("pf-privacy-coached").checked,
           crisisExplained: document.getElementById("pf-crisis-explained").checked,
@@ -1777,6 +1810,9 @@
           document.getElementById("pf-last-msg").value = String(p.lastSentMsgNo || 0);
           document.getElementById("pf-followup").value = p.followUpDate || "";
           document.getElementById("pf-sober").value = p.soberSince || "";
+          const hasLd = p.lastDrinkDaysBack !== null && p.lastDrinkDaysBack !== undefined && p.lastDrinkDaysBack !== "";
+          document.getElementById("pf-last-drink-days").value = hasLd ? String(p.lastDrinkDaysBack) : "";
+          document.getElementById("pf-last-drink-qty").value = p.lastDrinkQty || "";
           document.getElementById("pf-msg-consent").checked = p.msgConsent !== false;
           document.getElementById("pf-privacy-coached").checked = !!p.privacyCoached;
           document.getElementById("pf-crisis-explained").checked = !!p.crisisExplained;
@@ -1825,7 +1861,7 @@
           state.patients.push({
             id: uid("p"), studyId: item.studyId || nextStudyIdSuggestion(), name: item.name, greeting: item.name.split(/\s+/)[0],
             phone: item.phone, lang: item.lang, enrollmentDate: item.enrollmentDate, lastSentMsgNo: 0,
-            followUpDate: dateOffsetISO(30), soberSince: "", msgConsent: true, privacyCoached: false, crisisExplained: false,
+            followUpDate: dateOffsetISO(30), soberSince: "", lastDrinkDaysBack: null, lastDrinkQty: "", msgConsent: true, privacyCoached: false, crisisExplained: false,
             caregiverName: "", caregiverPhone: "", caregiverConsent: false, optedOut: false, active: true, notes: "Imported"
           });
         });
@@ -2235,6 +2271,8 @@
               phone: (r.phone_e164 || "").replace(/^\+91/, "").replace(/^\+/, ""),
               lang: r.preferred_lang, enrollmentDate: r.enrollment_date, lastSentMsgNo: r.last_sent_msg_no || 0,
               followUpDate: r.follow_up_date || "", soberSince: r.sober_since || "",
+              lastDrinkDaysBack: (r.last_drink_days_back !== null && r.last_drink_days_back !== undefined) ? r.last_drink_days_back : null,
+              lastDrinkQty: r.last_drink_qty || "",
               msgConsent: !!r.messaging_consent, privacyCoached: !!r.privacy_coached, crisisExplained: !!r.crisis_boundary_explained,
               caregiverName: r.caregiver_name || "", caregiverPhone: (r.caregiver_phone_e164 || "").replace(/^\+91/, "").replace(/^\+/, ""),
               caregiverConsent: !!r.caregiver_consent, optedOut: !!r.opted_out, active: !!r.active, notes: r.notes || ""
@@ -2274,6 +2312,8 @@
             clinic_id: cid, study_id: p.studyId, full_name: p.name, greeting_name: p.greeting || p.name.split(/\s+/)[0],
             phone_e164: `+${normalizePhone(p.phone)}`, preferred_lang: p.lang, enrollment_date: p.enrollmentDate || localDateKey(new Date()),
             last_sent_msg_no: p.lastSentMsgNo || 0, follow_up_date: p.followUpDate || null, sober_since: p.soberSince || null,
+            last_drink_days_back: (p.lastDrinkDaysBack !== null && p.lastDrinkDaysBack !== undefined && p.lastDrinkDaysBack !== "") ? Number(p.lastDrinkDaysBack) : null,
+            last_drink_qty: p.lastDrinkQty || null,
             messaging_consent: p.msgConsent !== false, privacy_coached: !!p.privacyCoached, crisis_boundary_explained: !!p.crisisExplained,
             caregiver_name: p.caregiverName || null,
             caregiver_phone_e164: p.caregiverPhone ? `+${normalizePhone(p.caregiverPhone)}` : null,

@@ -1,5 +1,5 @@
 // Minimal offline-shell Service Worker for ADS WhatsApp RCT Dispatch
-const CACHE_NAME = "ads-rct-dispatch-v1";
+const CACHE_NAME = "ads-rct-dispatch-v2";
 const STATIC_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {
