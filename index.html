@@ -98,6 +98,37 @@
     .devanagari { line-height: 1.65; }
     .bar-track { background: var(--secondary); border-radius: 9999px; height: 8px; overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 9999px; transition: width 0.3s ease; }
+    .rate-pill {
+      min-width: 2rem; height: 2rem; padding: 0 0.45rem;
+      border-radius: 0.5rem; border: 1px solid var(--border);
+      background: var(--background); color: var(--foreground);
+      font-size: 0.78rem; font-weight: 500; cursor: pointer; transition: all 0.12s;
+    }
+    .rate-pill:hover { border-color: var(--primary); }
+    .rate-pill[data-selected="true"] {
+      background: var(--primary); color: var(--primary-foreground); border-color: var(--primary);
+    }
+    .crf-subtab {
+      font-size: 0.75rem; font-weight: 500; padding: 0.35rem 0.68rem;
+      border-radius: 9999px; border: 1px solid var(--border);
+      background: var(--secondary); color: var(--muted-foreground);
+      cursor: pointer; transition: all 0.15s; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 0.3rem;
+    }
+    .crf-subtab[data-active="true"] {
+      background: var(--primary); color: var(--primary-foreground); border-color: var(--primary);
+    }
+    .crf-due-dot {
+      width: 6px; height: 6px; border-radius: 9999px; background: var(--warning); display: inline-block;
+    }
+    .crf-subtab[data-active="true"] .crf-due-dot { background: #fde68a; }
+    .tlfb-day {
+      border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.25rem;
+      background: var(--background); display: flex; flex-direction: column; gap: 0.15rem;
+    }
+    .tlfb-day.tlfb-abs { border-color: var(--success); }
+    .tlfb-day.tlfb-drink { border-color: var(--warning); }
+    .tlfb-day.tlfb-hdd { border-color: var(--error); }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] min-h-screen">
@@ -109,7 +140,7 @@
           <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-[var(--foreground)]">ADS WhatsApp RCT Dispatch</h1>
           <span class="badge-soft text-[var(--muted-foreground)]" id="header-clinic-badge">GMCH Nagpur</span>
           <span class="badge-soft text-[var(--muted-foreground)]">ICD-11: 6C40.2</span>
-          <span class="badge-soft font-mono text-[var(--muted-foreground)]" id="header-version-badge">v2.4</span>
+          <span class="badge-soft font-mono text-[var(--muted-foreground)]" id="header-version-badge">v3.0</span>
         </div>
         <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
           12-Week Unidirectional EN / मराठी / हिन्दी · 24-Message CVI-Locked Bank · HITL Protocol
@@ -147,6 +178,10 @@
       </button>
       <button class="tab-btn px-2.5 sm:px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-[var(--muted-foreground)] whitespace-nowrap shrink-0" role="tab" aria-selected="false" data-tab="screening" id="tab-screening">
         Screening (CONSORT)
+      </button>
+      <button class="tab-btn px-2.5 sm:px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-[var(--muted-foreground)] whitespace-nowrap shrink-0 flex items-center gap-1.5" role="tab" aria-selected="false" data-tab="crf" id="tab-crf">
+        <span>Assessments (CRF)</span>
+        <span class="text-xs px-1.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--foreground)] font-mono tabular-nums" id="nav-crf-count">0</span>
       </button>
       <button class="tab-btn px-2.5 sm:px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-[var(--muted-foreground)] whitespace-nowrap shrink-0" role="tab" aria-selected="false" data-tab="analytics" id="tab-analytics">
         Analytics
@@ -409,6 +444,321 @@
         <button type="button" id="btn-export-screening" class="btn-secondary text-xs font-medium px-3 py-1.5 rounded-lg">Export Screening CSV</button>
       </div>
       <div id="screening-list" class="space-y-1.5"></div>
+    </section>
+
+    <!-- ===================== VIEW: ASSESSMENTS (BLINDED OUTCOMES CRF) ===================== -->
+    <section id="view-crf" class="hidden space-y-4">
+      <!-- PROBE Blinding Safeguard Banner -->
+      <div class="px-3 py-2 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-2" style="border-color:var(--warning);background:var(--card);">
+        <span><strong>Blinded Outcomes CRF (PROBE):</strong> Isolated in Supabase table <code>outcomes_crf</code> (never mixed into <code>patients</code> / <code>send_log</code>). Keep <code>Arm_Code</code> as <strong>Blinded</strong> until final unblinding.</span>
+        <span class="badge-soft font-mono" id="crf-schedule-hint">Due at M0: All 6 scales</span>
+      </div>
+
+      <!-- Record Context & Visit Selector -->
+      <div class="card p-3 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-semibold">Active Assessment Record <span id="crf-editing-badge" class="font-normal text-[var(--muted-foreground)]">(New)</span></div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btn-crf-new" class="btn-ghost text-xs px-2.5 py-1.5 rounded-lg">New Blank</button>
+            <button type="button" id="btn-crf-export-csv" class="btn-secondary text-xs font-medium px-2.5 py-1.5 rounded-lg">Export Outcomes_CRF CSV (A:AE)</button>
+            <button type="button" id="btn-crf-save" class="btn-primary text-xs font-medium px-3.5 py-1.5 rounded-lg">Save Record</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end">
+          <div>
+            <label for="crf-study-id" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Study ID *</label>
+            <input id="crf-study-id" type="text" list="crf-study-id-list" class="input-field !py-1.5 font-mono text-xs" placeholder="ADS-01" />
+            <datalist id="crf-study-id-list"></datalist>
+          </div>
+          <div>
+            <label for="crf-record-id" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Record ID</label>
+            <input id="crf-record-id" type="text" class="input-field !py-1.5 font-mono text-xs" placeholder="CRF-ADS01-M0" />
+          </div>
+          <div>
+            <label for="crf-visit-month" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Visit Month</label>
+            <select id="crf-visit-month" class="input-field !py-1.5 !px-2 text-xs font-medium">
+              <option value="M0">M0 (Baseline)</option>
+              <option value="M1">M1 (Week 4)</option>
+              <option value="M2">M2 (Week 8)</option>
+              <option value="M3">M3 (Week 12)</option>
+            </select>
+          </div>
+          <div>
+            <label for="crf-visit-date" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Visit Date</label>
+            <input id="crf-visit-date" type="date" class="input-field !py-1.5 !px-1.5 font-mono text-xs" />
+          </div>
+          <div>
+            <label for="crf-visit-mode" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Visit Mode</label>
+            <select id="crf-visit-mode" class="input-field !py-1.5 !px-2 text-xs">
+              <option value="OPD">OPD (In-person)</option>
+              <option value="Phone fallback">Phone fallback</option>
+            </select>
+          </div>
+          <div>
+            <label for="crf-assessor" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Assessor Initials</label>
+            <input id="crf-assessor" type="text" class="input-field !py-1.5 text-xs" placeholder="e.g., DRK" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Inner Pill Sub-tabs for All 6 Scales + Overview + Saved Records -->
+      <div class="flex flex-wrap items-center gap-1.5" id="crf-subtabs" role="tablist">
+        <button type="button" class="crf-subtab" data-crf-sub="overview" data-active="true">Overview &amp; Visit</button>
+        <button type="button" class="crf-subtab" data-crf-sub="ciwa" id="csub-ciwa"><span class="crf-due-dot" id="cdot-ciwa"></span>CIWA-Ar <span class="font-mono opacity-80" id="cbadge-ciwa">—</span></button>
+        <button type="button" class="crf-subtab" data-crf-sub="kupp" id="csub-kupp"><span class="crf-due-dot" id="cdot-kupp"></span>Kuppuswamy <span class="font-mono opacity-80" id="cbadge-kupp">—</span></button>
+        <button type="button" class="crf-subtab" data-crf-sub="tlfb" id="csub-tlfb"><span class="crf-due-dot" id="cdot-tlfb"></span>TLFB (30d) <span class="font-mono opacity-80" id="cbadge-tlfb">—</span></button>
+        <button type="button" class="crf-subtab" data-crf-sub="sadq" id="csub-sadq"><span class="crf-due-dot" id="cdot-sadq"></span>SADQ <span class="font-mono opacity-80" id="cbadge-sadq">—</span></button>
+        <button type="button" class="crf-subtab" data-crf-sub="socrates" id="csub-socrates"><span class="crf-due-dot" id="cdot-socrates"></span>SOCRATES-8A <span class="font-mono opacity-80" id="cbadge-socrates">—</span></button>
+        <button type="button" class="crf-subtab" data-crf-sub="qlesq" id="csub-qlesq"><span class="crf-due-dot" id="cdot-qlesq"></span>Q-LES-Q-SF <span class="font-mono opacity-80" id="cbadge-qlesq">—</span></button>
+        <button type="button" class="crf-subtab" data-crf-sub="records" id="csub-records">Saved Records (<span id="crf-records-count">0</span>)</button>
+      </div>
+
+      <!-- SUB: OVERVIEW & VISIT -->
+      <div id="crf-panel-overview" class="space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5" id="crf-summary-cards"></div>
+        <div class="card p-4 space-y-3">
+          <h3 class="text-sm font-semibold">Clinical, Collateral &amp; Safety Fields (Outcomes_CRF)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="crf-arm-code" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Arm Code (keep Blinded)</label>
+              <select id="crf-arm-code" class="input-field text-xs">
+                <option value="Blinded">Blinded</option>
+                <option value="A">A (unblinded post-trial only)</option>
+                <option value="B">B (unblinded post-trial only)</option>
+              </select>
+            </div>
+            <div>
+              <label for="crf-lang" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Preferred Language</label>
+              <select id="crf-lang" class="input-field text-xs">
+                <option value="Marathi">Marathi</option>
+                <option value="Hindi">Hindi</option>
+                <option value="English">English</option>
+                <option value="Marathi+Hindi">Marathi + Hindi</option>
+              </select>
+            </div>
+            <div>
+              <label for="crf-stratum" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Pharmacotherapy Stratum</label>
+              <select id="crf-stratum" class="input-field text-xs">
+                <option value="">Not specified</option>
+                <option value="Anti-craving / Aversive">Anti-craving / Aversive</option>
+                <option value="No anti-craving med">No anti-craving med</option>
+              </select>
+            </div>
+            <div>
+              <label for="crf-regimen" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Pharmacotherapy Regimen</label>
+              <input id="crf-regimen" class="input-field text-xs" placeholder="e.g., Naltrexone 50mg / Acamprosate / Disulfiram / Baclofen" />
+            </div>
+            <div>
+              <label for="crf-adherence" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Medication Adherence</label>
+              <select id="crf-adherence" class="input-field text-xs">
+                <option value="">—</option>
+                <option value="Regular (>=80%)">Regular (≥80%)</option>
+                <option value="Partial (50-79%)">Partial (50–79%)</option>
+                <option value="Poor (<50%)">Poor (&lt;50%)</option>
+                <option value="Stopped">Stopped</option>
+                <option value="N/A">N/A</option>
+              </select>
+            </div>
+            <div>
+              <label for="crf-collateral" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Collateral Corroboration</label>
+              <select id="crf-collateral" class="input-field text-xs">
+                <option value="">—</option>
+                <option value="Matches self-report">Matches self-report</option>
+                <option value="Discrepancy noted">Discrepancy noted</option>
+                <option value="Unavailable">Unavailable</option>
+              </select>
+            </div>
+            <div>
+              <label for="crf-ae" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Adverse Event / Privacy Breach (M1–M3)</label>
+              <select id="crf-ae" class="input-field text-xs">
+                <option value="None">None</option>
+                <option value="Minor privacy concern">Minor privacy concern</option>
+                <option value="Accidental unblinding">Accidental unblinding</option>
+                <option value="Hospitalization / SAE">Hospitalization / SAE</option>
+                <option value="Withdrawal seizure / DT">Withdrawal seizure / DT</option>
+                <option value="Self-harm risk">Self-harm risk</option>
+                <option value="Other AE">Other AE (describe in Notes)</option>
+              </select>
+            </div>
+            <div>
+              <label for="crf-acceptability" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Month-3 Acceptability (1–5)</label>
+              <select id="crf-acceptability" class="input-field text-xs">
+                <option value="">— (M3 only)</option>
+                <option value="1">1 — Very unsatisfied</option>
+                <option value="2">2 — Unsatisfied</option>
+                <option value="3">3 — Neutral</option>
+                <option value="4">4 — Satisfied</option>
+                <option value="5">5 — Very satisfied</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="crf-notes" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Clinical / Assessment Notes</label>
+            <textarea id="crf-notes" rows="2" class="input-field text-xs resize-y" placeholder="Optional clinical observations, concomitant care, SAE details..."></textarea>
+          </div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">
+            Schedule (Synopsis §7.7): <strong>M0</strong> CIWA-Ar + Kuppuswamy + TLFB + SADQ + SOCRATES-8A + Q-LES-Q-SF · <strong>M1</strong> TLFB + SOCRATES-8A + AE · <strong>M2</strong> TLFB + AE · <strong>M3</strong> TLFB + SADQ + SOCRATES-8A + Q-LES-Q-SF + AE + Acceptability.
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB: CIWA-Ar -->
+      <div id="crf-panel-ciwa" class="hidden card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold">CIWA-Ar — Clinical Institute Withdrawal Assessment (Revised)</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">10 items (max 67). Baseline inclusion requires <strong>score &lt; 8</strong> (Sullivan et al., 1989).</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-ciwa-zero" class="btn-secondary text-xs px-2.5 py-1 rounded-lg">All 0</button>
+            <button type="button" id="btn-ciwa-clear" class="btn-ghost text-xs px-2.5 py-1 rounded-lg">Clear</button>
+            <span class="badge-soft font-mono text-xs font-semibold" id="ciwa-score-badge">Total: — / 67</span>
+          </div>
+        </div>
+        <div id="ciwa-items-container" class="space-y-2.5"></div>
+      </div>
+
+      <!-- SUB: KUPPUSWAMY -->
+      <div id="crf-panel-kupp" class="hidden card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold">Modified Kuppuswamy SES Scale (2026 CPI-IW 148.2)</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">3 domains (total 3–29) · Class I–V. Income slabs: <em>IJCM 2026 (base 2016=100; Dec 2025/Jan 2026 CPI-IW)</em>.</p>
+          </div>
+          <span class="badge-soft font-mono text-xs font-semibold" id="kupp-score-badge">Total: — / 29</span>
+        </div>
+        <div class="grid grid-cols-1 gap-3">
+          <div>
+            <label for="kupp-edu" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">1. Education of Head of Family (1–7)</label>
+            <select id="kupp-edu" class="input-field text-xs">
+              <option value="">Select education...</option>
+              <option value="7">7 — Profession or Honours</option>
+              <option value="6">6 — Graduate</option>
+              <option value="5">5 — Intermediate / Diploma</option>
+              <option value="4">4 — High school certificate</option>
+              <option value="3">3 — Middle school certificate</option>
+              <option value="2">2 — Primary school certificate</option>
+              <option value="1">1 — Illiterate</option>
+            </select>
+          </div>
+          <div>
+            <label for="kupp-occ" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">2. Occupation of Head of Family (1–10)</label>
+            <select id="kupp-occ" class="input-field text-xs">
+              <option value="">Select occupation...</option>
+              <option value="10">10 — Legislators, Senior Officials &amp; Managers</option>
+              <option value="9">9 — Professionals</option>
+              <option value="8">8 — Technicians &amp; Associate Professionals</option>
+              <option value="7">7 — Clerks</option>
+              <option value="6">6 — Skilled Workers &amp; Shop/Market Sales Workers</option>
+              <option value="5">5 — Skilled Agricultural &amp; Fishery Workers</option>
+              <option value="4">4 — Craft &amp; Related Trade Workers</option>
+              <option value="3">3 — Plant &amp; Machine Operators &amp; Assemblers</option>
+              <option value="2">2 — Elementary Occupation</option>
+              <option value="1">1 — Unemployed</option>
+            </select>
+          </div>
+          <div>
+            <label for="kupp-inc" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">3. Total Monthly Family Income — ₹ INR (2026 Update, 1–12)</label>
+            <select id="kupp-inc" class="input-field text-xs">
+              <option value="">Select monthly family income...</option>
+              <option value="12">12 — ₹66,005 and above</option>
+              <option value="10">10 — ₹33,003 – ₹66,004</option>
+              <option value="6">6 — ₹24,752 – ₹33,002</option>
+              <option value="4">4 — ₹16,501 – ₹24,751</option>
+              <option value="3">3 — ₹9,901 – ₹16,500</option>
+              <option value="2">2 — ₹3,333 – ₹9,900</option>
+              <option value="1">1 — ₹3,332 and below</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB: TLFB (30-DAY CALENDAR) -->
+      <div id="crf-panel-tlfb" class="hidden card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold">TLFB — 30-Day Rolling Calendar (Primary Outcome: PDA)</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Enter Indian standard drinks/day (<strong>1 unit = 10 g pure ethanol</strong>). HDD = <strong>≥ 6 units</strong>; Relapse = <strong>≥ 3 consecutive HDD days</strong>.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btn-tlfb-all-zero" class="btn-secondary text-xs px-2.5 py-1 rounded-lg">All 0 (Abstinent)</button>
+            <button type="button" id="btn-tlfb-clear" class="btn-ghost text-xs px-2.5 py-1 rounded-lg">Clear</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-[11px] text-[var(--muted-foreground)]">
+          <span class="badge-soft">1 peg (30 mL spirits) = 1 u</span>
+          <span class="badge-soft">1 quarter (180 mL 42.8%) = 6 u (HDD)</span>
+          <span class="badge-soft">1 beer (650 mL 5%) = 2.6 u</span>
+          <span class="badge-soft">1 wine glass (100 mL 12%) = 1 u</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="tlfb-summary-strip"></div>
+        <div class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2" id="tlfb-grid"></div>
+      </div>
+
+      <!-- SUB: SADQ -->
+      <div id="crf-panel-sadq" class="hidden card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold">SADQ — Severity of Alcohol Dependence Questionnaire</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">20 items (0=Almost Never, 1=Sometimes, 2=Often, 3=Nearly Always). Total 0–60 (Stockwell et al., 1983).</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-sadq-clear" class="btn-ghost text-xs px-2.5 py-1 rounded-lg">Clear</button>
+            <span class="badge-soft font-mono text-xs font-semibold" id="sadq-score-badge">Total: — / 60</span>
+          </div>
+        </div>
+        <div id="sadq-items-container" class="space-y-3"></div>
+      </div>
+
+      <!-- SUB: SOCRATES-8A -->
+      <div id="crf-panel-socrates" class="hidden card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold">SOCRATES-8A — Readiness to Change (Alcohol, 19-item)</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">1=Strongly Disagree · 2=Disagree · 3=Undecided · 4=Agree · 5=Strongly Agree (Miller &amp; Tonigan, 1996).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btn-soc-clear" class="btn-ghost text-xs px-2.5 py-1 rounded-lg">Clear</button>
+            <span class="badge-soft font-mono text-xs" id="soc-rec-badge">Re: —/35</span>
+            <span class="badge-soft font-mono text-xs" id="soc-amb-badge">Am: —/20</span>
+            <span class="badge-soft font-mono text-xs" id="soc-ts-badge">Ts: —/40</span>
+          </div>
+        </div>
+        <div id="socrates-items-container" class="space-y-2.5"></div>
+      </div>
+
+      <!-- SUB: Q-LES-Q-SF -->
+      <div id="crf-panel-qlesq" class="hidden card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold">Q-LES-Q-SF — Quality of Life Enjoyment &amp; Satisfaction</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Past week (1=Very Poor … 5=Very Good). Items 1–14 scored (14–70 → % Max = [(Raw−14)/56]×100); items 15–16 separate (Endicott et al., 1993).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btn-qlesq-clear" class="btn-ghost text-xs px-2.5 py-1 rounded-lg">Clear</button>
+            <span class="badge-soft font-mono text-xs font-semibold" id="qlesq-score-badge">Raw: —/70 · —%</span>
+          </div>
+        </div>
+        <div id="qlesq-items-container" class="space-y-2.5"></div>
+      </div>
+
+      <!-- SUB: SAVED RECORDS -->
+      <div id="crf-panel-records" class="hidden space-y-3">
+        <div class="card p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="search" id="crf-records-search" class="input-field !py-1.5 max-w-[200px] text-xs" placeholder="Search Study ID..." />
+            <select id="crf-records-visit-filter" class="input-field !w-auto !py-1.5 !px-2 text-xs">
+              <option value="ALL">All Visits</option>
+              <option value="M0">M0</option>
+              <option value="M1">M1</option>
+              <option value="M2">M2</option>
+              <option value="M3">M3</option>
+            </select>
+          </div>
+          <button type="button" id="btn-crf-export-csv-2" class="btn-secondary text-xs font-medium px-3 py-1.5 rounded-lg">Export Outcomes_CRF CSV (A:AE)</button>
+        </div>
+        <div id="crf-records-list" class="space-y-2"></div>
+      </div>
     </section>
 
     <!-- ===================== VIEW: ANALYTICS ===================== -->
@@ -1166,6 +1516,7 @@
             { id: "scr2", screenId: "SCR-002", date: dateOffsetISO(-8), outcome: "Excluded", reason: "Feature phone / no WhatsApp" },
             { id: "scr3", screenId: "SCR-003", date: dateOffsetISO(-5), outcome: "Excluded", reason: "Illiterate / reading barrier" }
           ],
+          outcomesCrf: [],
           uiNoticeHidden: false
         };
       }
@@ -1176,7 +1527,7 @@
           if (!raw) return buildDefaultState();
           const p = JSON.parse(raw);
           const def = buildDefaultState();
-          return { ...def, ...p, settings: { ...def.settings, ...(p.settings || {}) } };
+          return { ...def, ...p, outcomesCrf: Array.isArray(p.outcomesCrf) ? p.outcomesCrf : [], settings: { ...def.settings, ...(p.settings || {}) } };
         } catch (e) { return buildDefaultState(); }
       }
       let sbPushTimer = null;
@@ -1185,7 +1536,6 @@
         if (sbSuppressAutoPush) return;
         if (typeof sbSession === "undefined" || !sbSession || !sbSession.accessToken) return;
         if (typeof sbCfg === "undefined" || sbCfg.autoSync === false) return;
-        if (sbSession.role === "assessor_blinded") return;
         clearTimeout(sbPushTimer);
         sbPushTimer = setTimeout(() => { if (typeof sbPushLocal === "function") sbPushLocal(); }, 2500);
       }
@@ -1340,6 +1690,8 @@
         document.getElementById("notice-banner").classList.toggle("hidden", !!state.uiNoticeHidden);
         const target = Math.max(1, parseInt(state.settings.armATarget, 10) || 60);
         document.getElementById("nav-roster-count").textContent = `${state.patients.length}/${target}`;
+        const crfBadge = document.getElementById("nav-crf-count");
+        if (crfBadge) crfBadge.textContent = String((state.outcomesCrf || []).length);
         const dueCount = state.patients.filter(p => p.active && !p.optedOut && nextMsgNo(p) !== null && !(state.settings.skipSentToday && getLastSentToday(p.id))).length;
         document.getElementById("nav-queue-count").textContent = dueCount;
       }
@@ -1674,13 +2026,14 @@
       function switchTab(t) {
         activeTab = t;
         document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.getAttribute("data-tab") === t ? "true" : "false"));
-        ["roster", "dispatch", "bank", "log", "screening", "analytics", "settings"].forEach(n => document.getElementById("view-" + n).classList.toggle("hidden", n !== t));
+        ["roster", "dispatch", "bank", "log", "screening", "crf", "analytics", "settings"].forEach(n => document.getElementById("view-" + n).classList.toggle("hidden", n !== t));
         renderHeader();
         if (t === "roster") renderRoster();
         if (t === "dispatch") renderDispatchQueue();
         if (t === "bank") renderBank();
         if (t === "log") renderSentLog();
         if (t === "screening") renderScreening();
+        if (t === "crf") renderCrfTab();
         if (t === "analytics") renderAnalytics();
         if (t === "settings") renderSettings();
       }
@@ -2144,6 +2497,566 @@
       });
       document.getElementById("btn-download-html").addEventListener("click", () => { downloadFile("ads_rct_gmch_nagpur.html", "<!DOCTYPE html>\n" + document.documentElement.outerHTML, "text/html;charset=utf-8;"); showToast("Downloaded HTML"); });
 
+      // ---------- Assessments / Blinded Outcomes CRF Engine ----------
+      const CRF_SCHEDULE = {
+        M0: { scales: ["ciwa", "kupp", "tlfb", "sadq", "socrates", "qlesq"], hint: "Due at M0: All 6 scales" },
+        M1: { scales: ["tlfb", "socrates"], hint: "Due at M1: TLFB + SOCRATES-8A + AE" },
+        M2: { scales: ["tlfb"], hint: "Due at M2: TLFB + AE" },
+        M3: { scales: ["tlfb", "sadq", "socrates", "qlesq"], hint: "Due at M3: TLFB + SADQ + SOCRATES-8A + Q-LES-Q-SF + AE + Acceptability" }
+      };
+
+      const CIWA_ITEMS = [
+        { k: 1, label: "Nausea and vomiting", max: 7, hint: "0=none · 7=constant nausea & vomiting" },
+        { k: 2, label: "Tremor (arms extended, fingers apart)", max: 7, hint: "0=no tremor · 7=severe even arms not extended" },
+        { k: 3, label: "Paroxysmal sweats", max: 7, hint: "0=no sweat · 7=drenching sweats" },
+        { k: 4, label: "Anxiety", max: 7, hint: "0=no anxiety · 7=acute panic" },
+        { k: 5, label: "Agitation", max: 7, hint: "0=normal · 7=paces/thrashes constantly" },
+        { k: 6, label: "Tactile disturbances", max: 7, hint: "0=none · 7=continuous hallucinations" },
+        { k: 7, label: "Auditory disturbances", max: 7, hint: "0=none · 7=continuous hallucinations" },
+        { k: 8, label: "Visual disturbances", max: 7, hint: "0=none · 7=continuous hallucinations" },
+        { k: 9, label: "Headache, fullness in head", max: 7, hint: "0=none · 7=extremely severe" },
+        { k: 10, label: "Orientation & clouding of sensorium", max: 4, hint: "0=oriented · 4=disoriented for place/person" }
+      ];
+
+      const SADQ_SECTIONS = [
+        { title: "Physical Withdrawal (1–4)", items: [
+          "1. Woke up feeling sweaty",
+          "2. Hands shook first thing in the morning",
+          "3. Whole body shook violently without a drink",
+          "4. Woke up absolutely drenched in sweat"
+        ]},
+        { title: "Affective Withdrawal (5–8)", items: [
+          "5. Dreaded waking up in the morning",
+          "6. Was frightened of meeting people first thing",
+          "7. Felt at the edge of despair when waking",
+          "8. Felt very frightened when waking up"
+        ]},
+        { title: "Withdrawal Relief Drinking (9–12)", items: [
+          "9. Liked to have a morning drink",
+          "10. Gulped down the first morning drinks quickly",
+          "11. Drank in the morning to get rid of the shakes",
+          "12. Had a very strong craving for a drink when waking"
+        ]},
+        { title: "Alcohol Consumption (13–16)", items: [
+          "13. Drank >¼ bottle spirits / 1 pt beer equivalent per day",
+          "14. Drank >½ bottle spirits / 2 pt beer equivalent per day",
+          "15. Drank >1 bottle spirits / 4 pt beer equivalent per day",
+          "16. Drank >2 bottles spirits / 8 pt beer equivalent per day"
+        ]},
+        { title: "Rapidity of Reinstatement after abstinence (17–20)", items: [
+          "17. Started to sweat after 2 days heavy drinking",
+          "18. Hands started to shake after 2 days heavy drinking",
+          "19. Whole body started to shake after 2 days heavy drinking",
+          "20. Strong craving for drink after 2 days heavy drinking"
+        ]}
+      ];
+
+      const SOCRATES_ITEMS = [
+        { n: 1, s: "Re", text: "I really want to make changes in my drinking." },
+        { n: 2, s: "Am", text: "Sometimes I wonder if I am an alcoholic." },
+        { n: 3, s: "Re", text: "If I don't change my drinking soon, my problems are going to get worse." },
+        { n: 4, s: "Ts", text: "I have already started making some changes in my drinking." },
+        { n: 5, s: "Ts", text: "I was drinking too much at one time, but I've managed to change my drinking." },
+        { n: 6, s: "Am", text: "Sometimes I wonder if my drinking is hurting other people." },
+        { n: 7, s: "Re", text: "I am a problem drinker." },
+        { n: 8, s: "Ts", text: "I am not just thinking about changing my drinking, I am already doing something about it." },
+        { n: 9, s: "Ts", text: "I have already changed my drinking, and I am looking for ways to keep from slipping back into my old pattern." },
+        { n: 10, s: "Re", text: "I have serious problems with drinking." },
+        { n: 11, s: "Am", text: "Sometimes I wonder if I am in control of my drinking." },
+        { n: 12, s: "Re", text: "My drinking is causing a lot of harm." },
+        { n: 13, s: "Ts", text: "I am actively doing things now to cut down or stop drinking." },
+        { n: 14, s: "Ts", text: "I want help to keep from going back to the drinking problems that I had before." },
+        { n: 15, s: "Re", text: "I know that I have a drinking problem." },
+        { n: 16, s: "Am", text: "There are times when I wonder if I drink too much." },
+        { n: 17, s: "Re", text: "I am an alcoholic." },
+        { n: 18, s: "Ts", text: "I am working hard to change my drinking." },
+        { n: 19, s: "Ts", text: "I have made some changes in my drinking, and I want some help to keep from going back to the way I used to drink." }
+      ];
+
+      const QLESQ_ITEMS = [
+        "1. Physical health", "2. Mood", "3. Work", "4. Household activities",
+        "5. Social relationships", "6. Family relationships", "7. Leisure time activities",
+        "8. Ability to function in daily life", "9. Sexual drive, interest and/or performance",
+        "10. Economic status", "11. Living / housing situation",
+        "12. Ability to get around physically", "13. Vision (work / hobbies)",
+        "14. Overall sense of well-being",
+        "15. Medication satisfaction (separate — not in raw 14)",
+        "16. Overall life satisfaction & contentment (separate — not in raw 14)"
+      ];
+
+      let activeCrfSub = "overview";
+      let confirmDeleteCrfId = null;
+
+      function emptyCrfDraft() {
+        return {
+          id: "", recordId: "", studyId: "", armCode: "Blinded",
+          pharmacotherapyStratum: "", preferredLang: "Marathi",
+          visitMonth: "M0", visitDate: localDateKey(new Date()), visitMode: "OPD",
+          assessorInitials: "", pharmacotherapyRegimen: "", medAdherence: "",
+          collateralCorroboration: "", adverseEventFlag: "None", acceptability1to5: "",
+          notes: "",
+          ciwaItems: {}, kuppItems: { edu: "", occ: "", inc: "" },
+          tlfbDaily: {}, sadqItems: {}, socratesItems: {}, qlesqItems: {}
+        };
+      }
+      let crfDraft = emptyCrfDraft();
+
+      function scoreCiwa(items) {
+        const vals = Object.values(items || {}).filter(v => v !== "" && v !== null && v !== undefined).map(Number);
+        if (!vals.length) return { count: 0, total: null, status: "—" };
+        const total = vals.reduce((a, b) => a + b, 0);
+        return { count: vals.length, total, status: total < 8 ? "Eligible (<8)" : total <= 15 ? "Moderate (8–15)" : "Severe (>15)" };
+      }
+      function scoreKupp(k) {
+        const e = parseInt(k?.edu, 10), o = parseInt(k?.occ, 10), inc = parseInt(k?.inc, 10);
+        if (!e || !o || !inc) return { total: null, sesClass: "—" };
+        const t = e + o + inc;
+        const c = t >= 26 ? "I (Upper)" : t >= 16 ? "II (Upper Middle)" : t >= 11 ? "III (Lower Middle)" : t >= 5 ? "IV (Upper Lower)" : "V (Lower)";
+        return { total: t, sesClass: c };
+      }
+      function getTlfbDates(visitDateStr) {
+        const base = visitDateStr || localDateKey(new Date());
+        const [y, m, d] = base.split("-").map(Number);
+        const dates = [];
+        for (let i = 30; i >= 1; i--) {
+          const dt = new Date(y, m - 1, d - i);
+          dates.push(localDateKey(dt));
+        }
+        return dates;
+      }
+      function scoreTlfb(daily, visitDateStr) {
+        const dates = getTlfbDates(visitDateStr);
+        let entered = 0, abst = 0, hdd = 0, consecHdd = 0, relapse = false, firstLapse = null;
+        dates.forEach((dt, idx) => {
+          const raw = daily?.[dt];
+          if (raw === "" || raw === null || raw === undefined) { consecHdd = 0; return; }
+          const u = Number(raw);
+          if (Number.isNaN(u) || u < 0) { consecHdd = 0; return; }
+          entered++;
+          if (u === 0) { abst++; consecHdd = 0; }
+          else {
+            if (firstLapse === null) firstLapse = idx + 1;
+            if (u >= 6) { hdd++; consecHdd++; if (consecHdd >= 3) relapse = true; }
+            else consecHdd = 0;
+          }
+        });
+        if (entered === 0) return { entered: 0, abst: null, pda: null, hdd: null, lapse: "", relapse: "", firstLapse: null };
+        const pda = Number(((abst / entered) * 100).toFixed(1));
+        return { entered, abst, pda, hdd, lapse: firstLapse !== null ? "Yes" : "No", relapse: relapse ? "Yes" : "No", firstLapse };
+      }
+      function scoreSadq(items) {
+        const vals = Object.values(items || {}).filter(v => v !== "" && v !== null && v !== undefined).map(Number);
+        if (!vals.length) return { count: 0, total: null, severity: "—" };
+        const total = vals.reduce((a, b) => a + b, 0);
+        const severity = total <= 7 ? "Non-dependent" : total <= 15 ? "Mild" : total <= 30 ? "Moderate" : "Severe";
+        return { count: vals.length, total, severity };
+      }
+      function scoreSocrates(items) {
+        const sumIds = ids => {
+          let s = 0, c = 0;
+          ids.forEach(i => { const v = items?.[i]; if (v !== "" && v !== null && v !== undefined) { s += Number(v); c++; } });
+          return c > 0 ? { total: s, count: c } : { total: null, count: 0 };
+        };
+        return {
+          rec: sumIds([1, 3, 7, 10, 12, 15, 17]),
+          amb: sumIds([2, 6, 11, 16]),
+          ts: sumIds([4, 5, 8, 9, 13, 14, 18, 19])
+        };
+      }
+      function scoreQlesq(items) {
+        let raw = 0, count = 0;
+        for (let i = 1; i <= 14; i++) {
+          const v = items?.[i];
+          if (v !== "" && v !== null && v !== undefined) { raw += Number(v); count++; }
+        }
+        const pct = count === 14 ? Number((((raw - 14) / 56) * 100).toFixed(1)) : null;
+        return { count, raw: count > 0 ? raw : null, pct };
+      }
+
+      function autoRecordId() {
+        const sid = (document.getElementById("crf-study-id").value || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+        const vm = document.getElementById("crf-visit-month").value || "M0";
+        return sid ? `CRF-${sid.replace(/-/g, "")}-${vm}` : "";
+      }
+
+      function updateCrfMetaFromInputs() {
+        crfDraft.studyId = document.getElementById("crf-study-id").value.trim().toUpperCase();
+        crfDraft.recordId = document.getElementById("crf-record-id").value.trim() || autoRecordId();
+        crfDraft.visitMonth = document.getElementById("crf-visit-month").value;
+        crfDraft.visitDate = document.getElementById("crf-visit-date").value || localDateKey(new Date());
+        crfDraft.visitMode = document.getElementById("crf-visit-mode").value;
+        crfDraft.assessorInitials = document.getElementById("crf-assessor").value.trim().toUpperCase();
+        crfDraft.armCode = document.getElementById("crf-arm-code").value;
+        crfDraft.preferredLang = document.getElementById("crf-lang").value;
+        crfDraft.pharmacotherapyStratum = document.getElementById("crf-stratum").value;
+        crfDraft.pharmacotherapyRegimen = document.getElementById("crf-regimen").value.trim();
+        crfDraft.medAdherence = document.getElementById("crf-adherence").value;
+        crfDraft.collateralCorroboration = document.getElementById("crf-collateral").value;
+        crfDraft.adverseEventFlag = document.getElementById("crf-ae").value;
+        crfDraft.acceptability1to5 = document.getElementById("crf-acceptability").value;
+        crfDraft.notes = document.getElementById("crf-notes").value.trim();
+      }
+
+      function syncCrfInputsFromDraft() {
+        document.getElementById("crf-study-id").value = crfDraft.studyId || "";
+        document.getElementById("crf-record-id").value = crfDraft.recordId || "";
+        document.getElementById("crf-visit-month").value = crfDraft.visitMonth || "M0";
+        document.getElementById("crf-visit-date").value = crfDraft.visitDate || localDateKey(new Date());
+        document.getElementById("crf-visit-mode").value = crfDraft.visitMode || "OPD";
+        document.getElementById("crf-assessor").value = crfDraft.assessorInitials || "";
+        document.getElementById("crf-arm-code").value = crfDraft.armCode || "Blinded";
+        document.getElementById("crf-lang").value = crfDraft.preferredLang || "Marathi";
+        document.getElementById("crf-stratum").value = crfDraft.pharmacotherapyStratum || "";
+        document.getElementById("crf-regimen").value = crfDraft.pharmacotherapyRegimen || "";
+        document.getElementById("crf-adherence").value = crfDraft.medAdherence || "";
+        document.getElementById("crf-collateral").value = crfDraft.collateralCorroboration || "";
+        document.getElementById("crf-ae").value = crfDraft.adverseEventFlag || "None";
+        document.getElementById("crf-acceptability").value = crfDraft.acceptability1to5 ? String(crfDraft.acceptability1to5) : "";
+        document.getElementById("crf-notes").value = crfDraft.notes || "";
+        document.getElementById("kupp-edu").value = crfDraft.kuppItems?.edu ? String(crfDraft.kuppItems.edu) : "";
+        document.getElementById("kupp-occ").value = crfDraft.kuppItems?.occ ? String(crfDraft.kuppItems.occ) : "";
+        document.getElementById("kupp-inc").value = crfDraft.kuppItems?.inc ? String(crfDraft.kuppItems.inc) : "";
+        document.getElementById("crf-editing-badge").textContent = crfDraft.id ? `(Editing ${crfDraft.recordId})` : "(New)";
+      }
+
+      function renderCrfBadgesAndOverview() {
+        const vm = crfDraft.visitMonth || "M0";
+        const sch = CRF_SCHEDULE[vm] || CRF_SCHEDULE.M0;
+        document.getElementById("crf-schedule-hint").textContent = sch.hint;
+        ["ciwa", "kupp", "tlfb", "sadq", "socrates", "qlesq"].forEach(k => {
+          const dot = document.getElementById("cdot-" + k);
+          if (dot) dot.style.display = sch.scales.includes(k) ? "inline-block" : "none";
+        });
+
+        const c = scoreCiwa(crfDraft.ciwaItems);
+        const k = scoreKupp(crfDraft.kuppItems);
+        const t = scoreTlfb(crfDraft.tlfbDaily, crfDraft.visitDate);
+        const s = scoreSadq(crfDraft.sadqItems);
+        const so = scoreSocrates(crfDraft.socratesItems);
+        const q = scoreQlesq(crfDraft.qlesqItems);
+
+        document.getElementById("cbadge-ciwa").textContent = c.total !== null ? `${c.total}/67` : "—";
+        document.getElementById("cbadge-kupp").textContent = k.total !== null ? `${k.total}` : "—";
+        document.getElementById("cbadge-tlfb").textContent = t.pda !== null ? `${t.pda}%` : "—";
+        document.getElementById("cbadge-sadq").textContent = s.total !== null ? `${s.total}/60` : "—";
+        document.getElementById("cbadge-socrates").textContent = (so.rec.total !== null || so.ts.total !== null) ? `${so.rec.total ?? "—"}/${so.amb.total ?? "—"}/${so.ts.total ?? "—"}` : "—";
+        document.getElementById("cbadge-qlesq").textContent = q.pct !== null ? `${q.pct}%` : q.raw !== null ? `${q.raw}` : "—";
+        document.getElementById("crf-records-count").textContent = String((state.outcomesCrf || []).length);
+
+        const ciwaEl = document.getElementById("ciwa-score-badge");
+        ciwaEl.textContent = c.total !== null ? `Total: ${c.total} / 67 · ${c.status}` : "Total: — / 67";
+        ciwaEl.style.color = c.total === null ? "" : c.total < 8 ? "var(--success)" : "var(--error)";
+
+        document.getElementById("kupp-score-badge").textContent = k.total !== null ? `Total: ${k.total} / 29 · Class ${k.sesClass}` : "Total: — / 29";
+        document.getElementById("sadq-score-badge").textContent = s.total !== null ? `Total: ${s.total} / 60 · ${s.severity} (${s.count}/20)` : "Total: — / 60";
+        document.getElementById("soc-rec-badge").textContent = `Re: ${so.rec.total ?? "—"}/35`;
+        document.getElementById("soc-amb-badge").textContent = `Am: ${so.amb.total ?? "—"}/20`;
+        document.getElementById("soc-ts-badge").textContent = `Ts: ${so.ts.total ?? "—"}/40`;
+        document.getElementById("qlesq-score-badge").textContent = q.pct !== null ? `Raw: ${q.raw}/70 · ${q.pct}%` : `Raw: ${q.raw ?? "—"}/70 (${q.count}/14)`;
+
+        const cards = [
+          { sub: "ciwa", label: "CIWA-Ar", val: c.total !== null ? `${c.total}/67` : "—", note: c.total !== null ? c.status : (sch.scales.includes("ciwa") ? "Due" : "Optional"), tone: c.total === null ? "" : c.total < 8 ? "var(--success)" : "var(--error)" },
+          { sub: "kupp", label: "Kuppuswamy", val: k.total !== null ? `${k.total}` : "—", note: k.total !== null ? `Class ${k.sesClass}` : (sch.scales.includes("kupp") ? "Due" : "Optional"), tone: "" },
+          { sub: "tlfb", label: "TLFB PDA", val: t.pda !== null ? `${t.pda}%` : "—", note: t.entered ? `${t.abst}/${t.entered}d abs · ${t.hdd} HDD` : (sch.scales.includes("tlfb") ? "Due (Primary)" : "Optional"), tone: t.relapse === "Yes" ? "var(--error)" : t.pda !== null ? "var(--success)" : "" },
+          { sub: "sadq", label: "SADQ", val: s.total !== null ? `${s.total}/60` : "—", note: s.total !== null ? s.severity : (sch.scales.includes("sadq") ? "Due" : "Optional"), tone: "" },
+          { sub: "socrates", label: "SOCRATES-8A", val: (so.rec.total !== null || so.amb.total !== null || so.ts.total !== null) ? `${so.rec.total ?? "—"}/${so.amb.total ?? "—"}/${so.ts.total ?? "—"}` : "—", note: "Re / Am / Ts", tone: "" },
+          { sub: "qlesq", label: "Q-LES-Q-SF", val: q.pct !== null ? `${q.pct}%` : "—", note: q.raw !== null ? `Raw ${q.raw}/70` : (sch.scales.includes("qlesq") ? "Due" : "Optional"), tone: "" }
+        ];
+        document.getElementById("crf-summary-cards").innerHTML = cards.map(cd => `
+          <button type="button" data-crf-jump="${cd.sub}" class="card p-3 text-left hover:border-[var(--primary)] transition-colors space-y-0.5">
+            <div class="text-[11px] text-[var(--muted-foreground)] flex items-center justify-between gap-1">
+              <span>${cd.label}</span>
+              ${sch.scales.includes(cd.sub) ? `<span class="crf-due-dot" title="Due at ${vm}"></span>` : ""}
+            </div>
+            <div class="text-base font-semibold font-mono tabular-nums" style="${cd.tone ? `color:${cd.tone};` : ""}">${cd.val}</div>
+            <div class="text-[10px] text-[var(--muted-foreground)] truncate">${cd.note}</div>
+          </button>
+        `).join("");
+
+        document.getElementById("tlfb-summary-strip").innerHTML = [
+          ["Days Entered", `${t.entered}/30`, ""],
+          ["Abstinent Days", t.abst !== null ? String(t.abst) : "—", "var(--success)"],
+          ["PDA % (Primary)", t.pda !== null ? `${t.pda}%` : "—", t.pda !== null && t.pda >= 80 ? "var(--success)" : ""],
+          ["HDD (≥6 u)", t.hdd !== null ? String(t.hdd) : "—", t.hdd ? "var(--warning)" : ""],
+          ["Lapse / Relapse", t.entered ? `${t.lapse} / ${t.relapse}` : "—", t.relapse === "Yes" ? "var(--error)" : ""]
+        ].map(([lbl, val, col]) => `
+          <div class="p-2 rounded-lg border border-[var(--border)] bg-[var(--secondary)]">
+            <div class="text-[10px] text-[var(--muted-foreground)]">${lbl}</div>
+            <div class="text-sm font-semibold font-mono tabular-nums" style="${col ? `color:${col};` : ""}">${val}</div>
+          </div>
+        `).join("");
+      }
+
+      function renderCiwaForm() {
+        document.getElementById("ciwa-items-container").innerHTML = CIWA_ITEMS.map(it => {
+          const cur = crfDraft.ciwaItems?.[it.k];
+          const btns = [];
+          for (let v = 0; v <= it.max; v++) {
+            btns.push(`<button type="button" class="rate-pill font-mono" data-scale="ciwa" data-item="${it.k}" data-val="${v}" data-selected="${cur === v}">${v}</button>`);
+          }
+          return `<div class="p-2.5 rounded-lg border border-[var(--border)] space-y-1.5">
+            <div class="flex flex-wrap items-baseline justify-between gap-1">
+              <div class="text-xs font-medium">${it.k}. ${esc(it.label)} <span class="text-[var(--muted-foreground)] font-normal">(0–${it.max})</span></div>
+              <div class="text-[10px] text-[var(--muted-foreground)]">${esc(it.hint)}</div>
+            </div>
+            <div class="flex flex-wrap gap-1">${btns.join("")}</div>
+          </div>`;
+        }).join("");
+      }
+
+      function renderTlfbGrid() {
+        const dates = getTlfbDates(crfDraft.visitDate);
+        document.getElementById("tlfb-grid").innerHTML = dates.map((dt, idx) => {
+          const raw = crfDraft.tlfbDaily?.[dt];
+          const has = raw !== "" && raw !== null && raw !== undefined;
+          const u = has ? Number(raw) : null;
+          const cls = !has ? "" : u === 0 ? "tlfb-abs" : u >= 6 ? "tlfb-hdd" : "tlfb-drink";
+          const shortDt = dt.slice(5);
+          return `<label class="tlfb-day ${cls}">
+            <span class="text-[10px] text-[var(--muted-foreground)] font-mono flex justify-between"><span>D${idx + 1}</span><span>${shortDt}</span></span>
+            <input type="number" min="0" step="0.5" inputmode="decimal" data-tlfb-date="${dt}" value="${has ? esc(String(raw)) : ""}" class="input-field !py-1 !px-1.5 font-mono text-xs text-center" placeholder="u" />
+          </label>`;
+        }).join("");
+      }
+
+      function renderSadqForm() {
+        let num = 0;
+        document.getElementById("sadq-items-container").innerHTML = SADQ_SECTIONS.map(sec => `
+          <div class="space-y-1.5">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)]">${esc(sec.title)}</div>
+            ${sec.items.map(label => {
+              num++;
+              const itemId = num;
+              const cur = crfDraft.sadqItems?.[itemId];
+              const btns = [0, 1, 2, 3].map(v => `<button type="button" class="rate-pill font-mono" data-scale="sadq" data-item="${itemId}" data-val="${v}" data-selected="${cur === v}">${v}</button>`).join("");
+              return `<div class="p-2 rounded-lg border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs min-w-0 flex-1">${esc(label)}</div>
+                <div class="flex gap-1 shrink-0">${btns}</div>
+              </div>`;
+            }).join("")}
+          </div>
+        `).join("");
+      }
+
+      function renderSocratesForm() {
+        document.getElementById("socrates-items-container").innerHTML = SOCRATES_ITEMS.map(it => {
+          const cur = crfDraft.socratesItems?.[it.n];
+          const btns = [1, 2, 3, 4, 5].map(v => `<button type="button" class="rate-pill font-mono" data-scale="socrates" data-item="${it.n}" data-val="${v}" data-selected="${cur === v}">${v}</button>`).join("");
+          return `<div class="p-2.5 rounded-lg border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs min-w-0 flex-1">
+              <span class="font-mono text-[var(--muted-foreground)] mr-1">${it.n}.</span>${esc(it.text)}
+              <span class="badge-soft ml-1 !py-0 !px-1.5 text-[10px]">${it.s}</span>
+            </div>
+            <div class="flex gap-1 shrink-0">${btns}</div>
+          </div>`;
+        }).join("");
+      }
+
+      function renderQlesqForm() {
+        document.getElementById("qlesq-items-container").innerHTML = QLESQ_ITEMS.map((label, idx) => {
+          const itemId = idx + 1;
+          const cur = crfDraft.qlesqItems?.[itemId];
+          const btns = [1, 2, 3, 4, 5].map(v => `<button type="button" class="rate-pill font-mono" data-scale="qlesq" data-item="${itemId}" data-val="${v}" data-selected="${cur === v}">${v}</button>`).join("");
+          const sep = itemId >= 15 ? "opacity-85 border-dashed" : "";
+          return `<div class="p-2.5 rounded-lg border border-[var(--border)] ${sep} flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs min-w-0 flex-1">${esc(label)}</div>
+            <div class="flex gap-1 shrink-0">${btns}</div>
+          </div>`;
+        }).join("");
+      }
+
+      function renderCrfRecordsList() {
+        const q = (document.getElementById("crf-records-search").value || "").trim().toLowerCase();
+        const vf = document.getElementById("crf-records-visit-filter").value;
+        const rows = (state.outcomesCrf || []).filter(r => {
+          if (vf !== "ALL" && r.visitMonth !== vf) return false;
+          if (q && !(r.studyId || "").toLowerCase().includes(q) && !(r.recordId || "").toLowerCase().includes(q)) return false;
+          return true;
+        }).sort((a, b) => String(b.visitDate || "").localeCompare(String(a.visitDate || "")));
+        const el = document.getElementById("crf-records-list");
+        if (!rows.length) { el.innerHTML = `<div class="card p-6 text-center text-xs text-[var(--muted-foreground)]">No saved assessment records yet. Fill a visit above and click <strong>Save Record</strong>.</div>`; return; }
+        el.innerHTML = rows.map(r => {
+          const ci = scoreCiwa(r.ciwaItems), ku = scoreKupp(r.kuppItems), tl = scoreTlfb(r.tlfbDaily, r.visitDate), sa = scoreSadq(r.sadqItems), so = scoreSocrates(r.socratesItems), ql = scoreQlesq(r.qlesqItems);
+          const isConf = confirmDeleteCrfId === r.id;
+          return `<div class="card p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="badge-soft font-mono font-semibold text-[var(--foreground)]">${esc(r.studyId)}</span>
+                <span class="badge-soft font-mono">${esc(r.visitMonth)}</span>
+                <span class="badge-soft">${esc(r.armCode || "Blinded")}</span>
+                <span class="text-xs text-[var(--muted-foreground)] font-mono">${esc(r.visitDate || "")} · ${esc(r.visitMode || "")}</span>
+              </div>
+              <div class="text-[11px] text-[var(--muted-foreground)] flex flex-wrap gap-x-3 gap-y-0.5 font-mono">
+                <span>CIWA: ${ci.total ?? "—"}</span>
+                <span>Kupp: ${ku.total ?? "—"}</span>
+                <span>PDA: ${tl.pda !== null ? `${tl.pda}%` : "—"}</span>
+                <span>HDD: ${tl.hdd ?? "—"}</span>
+                <span>SADQ: ${sa.total ?? "—"}</span>
+                <span>SOC: ${so.rec.total ?? "—"}/${so.amb.total ?? "—"}/${so.ts.total ?? "—"}</span>
+                <span>Q-LES: ${ql.pct !== null ? `${ql.pct}%` : "—"}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" class="btn-secondary text-xs px-2.5 py-1 rounded-lg" data-crf-act="edit" data-id="${esc(r.id)}">Open</button>
+              ${isConf
+                ? `<button type="button" class="text-xs px-2.5 py-1 rounded-lg font-medium" style="background:var(--error);color:#fff;" data-crf-act="confirm-del" data-id="${esc(r.id)}">Confirm</button><button type="button" class="btn-ghost text-xs px-2 py-1 rounded-lg" data-crf-act="cancel-del">Cancel</button>`
+                : `<button type="button" class="btn-ghost text-xs px-2 py-1 rounded-lg text-[var(--error)]" data-crf-act="del" data-id="${esc(r.id)}">Delete</button>`}
+            </div>
+          </div>`;
+        }).join("");
+      }
+
+      function switchCrfSub(sub) {
+        activeCrfSub = sub;
+        document.querySelectorAll("[data-crf-sub]").forEach(b => b.setAttribute("data-active", b.getAttribute("data-crf-sub") === sub ? "true" : "false"));
+        ["overview", "ciwa", "kupp", "tlfb", "sadq", "socrates", "qlesq", "records"].forEach(k => {
+          document.getElementById("crf-panel-" + k).classList.toggle("hidden", k !== sub);
+        });
+        if (sub === "ciwa") renderCiwaForm();
+        if (sub === "tlfb") renderTlfbGrid();
+        if (sub === "sadq") renderSadqForm();
+        if (sub === "socrates") renderSocratesForm();
+        if (sub === "qlesq") renderQlesqForm();
+        if (sub === "records") renderCrfRecordsList();
+        renderCrfBadgesAndOverview();
+      }
+
+      function renderCrfTab() {
+        const dl = document.getElementById("crf-study-id-list");
+        if (dl) dl.innerHTML = (state.patients || []).map(p => `<option value="${esc(p.studyId)}"></option>`).join("");
+        syncCrfInputsFromDraft();
+        switchCrfSub(activeCrfSub);
+      }
+
+      function exportOutcomesCrfCsv() {
+        const headers = [
+          "Record_ID", "Study_ID", "Arm_Code", "Pharmacotherapy_Stratum", "Preferred_Language",
+          "Visit_Month", "Visit_Date", "Visit_Mode", "Assessor_Initials", "CIWA_Ar_Baseline",
+          "Kuppuswamy_SES_Class", "Pharmacotherapy_Regimen", "Med_Adherence", "TLFB_Window_Days",
+          "TLFB_Abstinent_Days", "TLFB_PDA_Pct", "TLFB_HDD_Count", "Lapse_Occurred",
+          "Relapse_Occurred", "Days_To_First_Lapse", "Collateral_Corroboration", "SADQ_Total",
+          "SADQ_Severity", "SOCRATES_Recognition", "SOCRATES_Ambivalence", "SOCRATES_Taking_Steps",
+          "QLESQ_Raw_14", "QLESQ_Pct_Max", "Acceptability_1to5", "Adverse_Event_Flag", "Notes"
+        ];
+        const rows = [headers];
+        (state.outcomesCrf || []).forEach(r => {
+          const ci = scoreCiwa(r.ciwaItems), ku = scoreKupp(r.kuppItems), tl = scoreTlfb(r.tlfbDaily, r.visitDate), sa = scoreSadq(r.sadqItems), so = scoreSocrates(r.socratesItems), ql = scoreQlesq(r.qlesqItems);
+          rows.push([
+            r.recordId, r.studyId, r.armCode || "Blinded", r.pharmacotherapyStratum || "", r.preferredLang || "",
+            r.visitMonth, r.visitDate, r.visitMode, r.assessorInitials || "", ci.total ?? "",
+            ku.total !== null ? `${ku.sesClass} (${ku.total})` : "", r.pharmacotherapyRegimen || "", r.medAdherence || "",
+            tl.entered || 30, tl.abst ?? "", tl.pda ?? "", tl.hdd ?? "", tl.lapse || "",
+            tl.relapse || "", tl.firstLapse ?? "", r.collateralCorroboration || "", sa.total ?? "",
+            sa.total !== null ? sa.severity : "", so.rec.total ?? "", so.amb.total ?? "", so.ts.total ?? "",
+            ql.raw ?? "", ql.pct ?? "", r.acceptability1to5 || "", r.adverseEventFlag || "None", r.notes || ""
+          ]);
+        });
+        downloadCSV("Outcomes_CRF_ADS_Thesis.csv", rows);
+        showToast("Exported Outcomes_CRF CSV (A:AE)");
+      }
+
+      // CRF Event Bindings
+      document.getElementById("crf-subtabs").addEventListener("click", e => {
+        const b = e.target.closest("[data-crf-sub]"); if (b) switchCrfSub(b.getAttribute("data-crf-sub"));
+      });
+      document.getElementById("crf-summary-cards").addEventListener("click", e => {
+        const b = e.target.closest("[data-crf-jump]"); if (b) switchCrfSub(b.getAttribute("data-crf-jump"));
+      });
+      ["crf-study-id", "crf-visit-month"].forEach(id => {
+        document.getElementById(id).addEventListener("input", () => {
+          updateCrfMetaFromInputs();
+          if (!crfDraft.id) { const rid = autoRecordId(); document.getElementById("crf-record-id").value = rid; crfDraft.recordId = rid; }
+          renderCrfBadgesAndOverview();
+        });
+        document.getElementById(id).addEventListener("change", () => {
+          updateCrfMetaFromInputs();
+          if (!crfDraft.id) { const rid = autoRecordId(); document.getElementById("crf-record-id").value = rid; crfDraft.recordId = rid; }
+          renderCrfBadgesAndOverview();
+        });
+      });
+      document.getElementById("crf-visit-date").addEventListener("change", () => { updateCrfMetaFromInputs(); if (activeCrfSub === "tlfb") renderTlfbGrid(); renderCrfBadgesAndOverview(); });
+      ["kupp-edu", "kupp-occ", "kupp-inc"].forEach(id => {
+        document.getElementById(id).addEventListener("change", () => {
+          crfDraft.kuppItems = {
+            edu: document.getElementById("kupp-edu").value,
+            occ: document.getElementById("kupp-occ").value,
+            inc: document.getElementById("kupp-inc").value
+          };
+          renderCrfBadgesAndOverview();
+        });
+      });
+      document.getElementById("view-crf").addEventListener("click", e => {
+        const btn = e.target.closest("[data-scale][data-item][data-val]");
+        if (!btn) return;
+        const sc = btn.getAttribute("data-scale");
+        const item = Number(btn.getAttribute("data-item"));
+        const val = Number(btn.getAttribute("data-val"));
+        const key = sc === "ciwa" ? "ciwaItems" : sc === "sadq" ? "sadqItems" : sc === "socrates" ? "socratesItems" : "qlesqItems";
+        crfDraft[key] = crfDraft[key] || {};
+        crfDraft[key][item] = val;
+        if (sc === "ciwa") renderCiwaForm();
+        if (sc === "sadq") renderSadqForm();
+        if (sc === "socrates") renderSocratesForm();
+        if (sc === "qlesq") renderQlesqForm();
+        renderCrfBadgesAndOverview();
+      });
+      document.getElementById("tlfb-grid").addEventListener("input", e => {
+        const inp = e.target.closest("[data-tlfb-date]"); if (!inp) return;
+        const dt = inp.getAttribute("data-tlfb-date");
+        const raw = inp.value.trim();
+        crfDraft.tlfbDaily = crfDraft.tlfbDaily || {};
+        if (raw === "") delete crfDraft.tlfbDaily[dt];
+        else crfDraft.tlfbDaily[dt] = Math.max(0, Number(raw));
+        const box = inp.closest(".tlfb-day");
+        if (box) {
+          box.classList.remove("tlfb-abs", "tlfb-drink", "tlfb-hdd");
+          if (raw !== "") { const u = Number(raw); box.classList.add(u === 0 ? "tlfb-abs" : u >= 6 ? "tlfb-hdd" : "tlfb-drink"); }
+        }
+        renderCrfBadgesAndOverview();
+      });
+      document.getElementById("btn-ciwa-zero").addEventListener("click", () => { crfDraft.ciwaItems = {}; CIWA_ITEMS.forEach(i => { crfDraft.ciwaItems[i.k] = 0; }); renderCiwaForm(); renderCrfBadgesAndOverview(); });
+      document.getElementById("btn-ciwa-clear").addEventListener("click", () => { crfDraft.ciwaItems = {}; renderCiwaForm(); renderCrfBadgesAndOverview(); });
+      document.getElementById("btn-tlfb-all-zero").addEventListener("click", () => { crfDraft.tlfbDaily = {}; getTlfbDates(crfDraft.visitDate).forEach(dt => { crfDraft.tlfbDaily[dt] = 0; }); renderTlfbGrid(); renderCrfBadgesAndOverview(); });
+      document.getElementById("btn-tlfb-clear").addEventListener("click", () => { crfDraft.tlfbDaily = {}; renderTlfbGrid(); renderCrfBadgesAndOverview(); });
+      document.getElementById("btn-sadq-clear").addEventListener("click", () => { crfDraft.sadqItems = {}; renderSadqForm(); renderCrfBadgesAndOverview(); });
+      document.getElementById("btn-soc-clear").addEventListener("click", () => { crfDraft.socratesItems = {}; renderSocratesForm(); renderCrfBadgesAndOverview(); });
+      document.getElementById("btn-qlesq-clear").addEventListener("click", () => { crfDraft.qlesqItems = {}; renderQlesqForm(); renderCrfBadgesAndOverview(); });
+      document.getElementById("btn-crf-new").addEventListener("click", () => { crfDraft = emptyCrfDraft(); syncCrfInputsFromDraft(); switchCrfSub("overview"); showToast("New blank assessment"); });
+      document.getElementById("btn-crf-save").addEventListener("click", () => {
+        updateCrfMetaFromInputs();
+        if (!crfDraft.studyId) { showToast("Enter Study ID first", "error"); document.getElementById("crf-study-id").focus(); return; }
+        if (!crfDraft.recordId) crfDraft.recordId = autoRecordId();
+        document.getElementById("crf-record-id").value = crfDraft.recordId;
+        state.outcomesCrf = Array.isArray(state.outcomesCrf) ? state.outcomesCrf : [];
+        const saved = JSON.parse(JSON.stringify(crfDraft));
+        if (!saved.id) saved.id = uid("crf");
+        const idx = state.outcomesCrf.findIndex(r => r.id === saved.id || r.recordId === saved.recordId);
+        if (idx >= 0) { saved.id = state.outcomesCrf[idx].id; state.outcomesCrf[idx] = saved; }
+        else state.outcomesCrf.push(saved);
+        crfDraft = JSON.parse(JSON.stringify(saved));
+        syncCrfInputsFromDraft();
+        saveState(); renderHeader(); renderCrfBadgesAndOverview(); renderCrfRecordsList();
+        showToast(`Saved ${saved.recordId}`);
+      });
+      document.getElementById("btn-crf-export-csv").addEventListener("click", exportOutcomesCrfCsv);
+      document.getElementById("btn-crf-export-csv-2").addEventListener("click", exportOutcomesCrfCsv);
+      document.getElementById("crf-records-search").addEventListener("input", renderCrfRecordsList);
+      document.getElementById("crf-records-visit-filter").addEventListener("change", renderCrfRecordsList);
+      document.getElementById("crf-records-list").addEventListener("click", e => {
+        const b = e.target.closest("[data-crf-act]"); if (!b) return;
+        const act = b.getAttribute("data-crf-act"), id = b.getAttribute("data-id");
+        if (act === "cancel-del") { confirmDeleteCrfId = null; renderCrfRecordsList(); return; }
+        const rec = (state.outcomesCrf || []).find(r => r.id === id); if (!rec) return;
+        if (act === "edit") { crfDraft = JSON.parse(JSON.stringify(rec)); syncCrfInputsFromDraft(); switchCrfSub("overview"); showToast(`Loaded ${rec.recordId}`); }
+        else if (act === "del") { confirmDeleteCrfId = id; renderCrfRecordsList(); }
+        else if (act === "confirm-del") {
+          state.outcomesCrf = (state.outcomesCrf || []).filter(r => r.id !== id);
+          if (crfDraft.id === id) crfDraft = emptyCrfDraft();
+          confirmDeleteCrfId = null; saveState(); renderHeader(); syncCrfInputsFromDraft(); renderCrfBadgesAndOverview(); renderCrfRecordsList();
+          showToast("Assessment deleted");
+        }
+      });
+
       // ---------- Supabase Multi-Device Sync (Native REST, zero CDN) ----------
       const SB_CFG_KEY = "ads_rct_sb_config_v1";
       const SB_SES_KEY = "ads_rct_sb_session_v1";
@@ -2244,21 +3157,66 @@
         }
       }
 
+      function mapCrfFromDb(r) {
+        return {
+          id: r.id, recordId: r.record_id, studyId: r.study_id, armCode: r.arm_code || "Blinded",
+          pharmacotherapyStratum: r.pharmacotherapy_stratum || "", preferredLang: r.preferred_lang || "Marathi",
+          visitMonth: r.visit_month || "M0", visitDate: r.visit_date || "", visitMode: r.visit_mode || "OPD",
+          assessorInitials: r.assessor_initials || "", pharmacotherapyRegimen: r.pharmacotherapy_regimen || "",
+          medAdherence: r.med_adherence || "", collateralCorroboration: r.collateral_corroboration || "",
+          adverseEventFlag: r.adverse_event_flag || "None",
+          acceptability1to5: r.acceptability_1to5 !== null && r.acceptability_1to5 !== undefined ? String(r.acceptability_1to5) : "",
+          notes: r.notes || "",
+          ciwaItems: r.ciwa_items || {}, kuppItems: r.kuppuswamy_items || { edu: "", occ: "", inc: "" },
+          tlfbDaily: r.tlfb_daily_units || {}, sadqItems: r.sadq_items || {},
+          socratesItems: r.socrates_items || {}, qlesqItems: r.qlesq_items || {}
+        };
+      }
+      function mapCrfToDb(r, cid) {
+        const ci = scoreCiwa(r.ciwaItems), ku = scoreKupp(r.kuppItems), tl = scoreTlfb(r.tlfbDaily, r.visitDate), sa = scoreSadq(r.sadqItems), so = scoreSocrates(r.socratesItems), ql = scoreQlesq(r.qlesqItems);
+        return {
+          clinic_id: cid, record_id: r.recordId, study_id: r.studyId, arm_code: r.armCode || "Blinded",
+          pharmacotherapy_stratum: r.pharmacotherapyStratum || null, preferred_lang: r.preferredLang || "Marathi",
+          visit_month: r.visitMonth || "M0", visit_date: r.visitDate || localDateKey(new Date()),
+          visit_mode: r.visitMode || "OPD", assessor_initials: r.assessorInitials || null,
+          ciwa_ar_baseline: ci.total, ciwa_items: r.ciwaItems || {},
+          kuppuswamy_total: ku.total, kuppuswamy_ses_class: ku.total !== null ? ku.sesClass : null, kuppuswamy_items: r.kuppItems || {},
+          pharmacotherapy_regimen: r.pharmacotherapyRegimen || null, med_adherence: r.medAdherence || null,
+          tlfb_window_days: tl.entered || 30, tlfb_abstinent_days: tl.abst, tlfb_pda_pct: tl.pda, tlfb_hdd_count: tl.hdd,
+          tlfb_daily_units: r.tlfbDaily || {}, lapse_occurred: tl.lapse || "", relapse_occurred: tl.relapse || "",
+          days_to_first_lapse: tl.firstLapse, collateral_corroboration: r.collateralCorroboration || null,
+          sadq_total: sa.total, sadq_severity: sa.total !== null ? sa.severity : null, sadq_items: r.sadqItems || {},
+          socrates_recognition: so.rec.count === 7 ? so.rec.total : null,
+          socrates_ambivalence: so.amb.count === 4 ? so.amb.total : null,
+          socrates_taking_steps: so.ts.count === 8 ? so.ts.total : null,
+          socrates_items: r.socratesItems || {},
+          qlesq_raw_14: ql.count === 14 ? ql.raw : null, qlesq_pct_max: ql.pct, qlesq_items: r.qlesqItems || {},
+          acceptability_1to5: r.acceptability1to5 ? Number(r.acceptability1to5) : null,
+          adverse_event_flag: r.adverseEventFlag || "None", notes: r.notes || null,
+          updated_at: new Date().toISOString()
+        };
+      }
+
       async function sbPullAll(quiet) {
         if (sbBusy || !sbSession) return;
         sbBusy = true;
         try {
           if (!sbSession.clinicId) await sbLoadProfile();
           if (sbSession.role === "assessor_blinded") {
-            setSbFeedback("Signed in as blinded assessor — Arm A dispatch tables are blocked by RLS as designed.", "warning");
-            renderSupabaseUI(); return;
+            const crf = await sbRest(`outcomes_crf?clinic_id=eq.${encodeURIComponent(sbSession.clinicId)}&order=visit_date.desc&select=*`);
+            state.outcomesCrf = (crf || []).map(mapCrfFromDb);
+            saveState(true); renderSupabaseUI();
+            if (activeTab !== "crf" && activeTab !== "settings") switchTab("crf"); else switchTab(activeTab);
+            if (!quiet) { setSbFeedback(`Blinded assessor mode: synced ${state.outcomesCrf.length} Outcomes_CRF record(s). Arm A dispatch blocked by RLS.`, "success"); showToast("CRF synced"); }
+            return;
           }
-          const [clinics, bank, patients, logs, scr] = await Promise.all([
+          const [clinics, bank, patients, logs, scr, crf] = await Promise.all([
             sbRest(`clinics?id=eq.${encodeURIComponent(sbSession.clinicId)}&select=*`),
             sbRest(`message_bank?order=msg_no.asc&select=*`),
             sbRest(`patients?clinic_id=eq.${encodeURIComponent(sbSession.clinicId)}&order=study_id.asc&select=*`),
             sbRest(`send_log?clinic_id=eq.${encodeURIComponent(sbSession.clinicId)}&order=sent_at.asc&select=*`),
-            sbRest(`screening_log?clinic_id=eq.${encodeURIComponent(sbSession.clinicId)}&order=screened_date.asc&select=*`)
+            sbRest(`screening_log?clinic_id=eq.${encodeURIComponent(sbSession.clinicId)}&order=screened_date.asc&select=*`),
+            sbRest(`outcomes_crf?clinic_id=eq.${encodeURIComponent(sbSession.clinicId)}&order=visit_date.desc&select=*`)
           ]);
 
           if (clinics && clinics[0]) {
@@ -2308,10 +3266,13 @@
           if (scr) {
             state.screeningLog = scr.map(r => ({ id: r.id, screenId: r.screen_id, date: r.screened_date, outcome: r.outcome, reason: r.exclusion_reason }));
           }
+          if (crf) {
+            state.outcomesCrf = crf.map(mapCrfFromDb);
+          }
           saveState(true);
           renderSupabaseUI();
           switchTab(activeTab);
-          if (!quiet) { setSbFeedback(`Synced down: ${state.patients.length} patients, ${state.sentLog.length} logs, ${state.screeningLog.length} screens.`, "success"); showToast("Cloud sync complete"); }
+          if (!quiet) { setSbFeedback(`Synced down: ${state.patients.length} patients, ${state.sentLog.length} logs, ${state.screeningLog.length} screens, ${(state.outcomesCrf || []).length} CRFs.`, "success"); showToast("Cloud sync complete"); }
         } catch (err) {
           setSbFeedback(`Pull failed: ${err.message}`, "error");
           if (!quiet) showToast("Cloud pull failed", "error");
@@ -2324,8 +3285,20 @@
         sbBusy = true;
         try {
           if (!sbSession.clinicId) await sbLoadProfile();
-          if (sbSession.role === "assessor_blinded") throw new Error("Blinded assessor role cannot push Arm A data.");
           const cid = sbSession.clinicId;
+
+          const cPayload = (state.outcomesCrf || []).filter(r => r.studyId && r.recordId).map(r => mapCrfToDb(r, cid));
+          if (sbSession.role === "assessor_blinded") {
+            if (cPayload.length) {
+              await sbRest("outcomes_crf?on_conflict=clinic_id,record_id", {
+                method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+                body: JSON.stringify(cPayload)
+              });
+            }
+            setSbFeedback(`Blinded assessor mode: pushed ${cPayload.length} Outcomes_CRF record(s).`, "success");
+            showToast("CRF sync complete");
+            return;
+          }
 
           const pPayload = state.patients.filter(p => !(p.notes || "").toLowerCase().includes("demo entry")).map(p => ({
             clinic_id: cid, study_id: p.studyId, full_name: p.name, greeting_name: p.greeting || p.name.split(/\s+/)[0],
@@ -2380,6 +3353,13 @@
             });
           }
 
+          if (cPayload.length) {
+            await sbRest("outcomes_crf?on_conflict=clinic_id,record_id", {
+              method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+              body: JSON.stringify(cPayload)
+            });
+          }
+
           await sbRest(`clinics?id=eq.${encodeURIComponent(cid)}`, {
             method: "PATCH", headers: { Prefer: "return=minimal" },
             body: JSON.stringify({
@@ -2392,7 +3372,7 @@
 
           const skippedDemo = state.patients.length - pPayload.length;
           const demoNote = skippedDemo > 0 ? ` (${skippedDemo} demo row(s) skipped)` : "";
-          setSbFeedback(`Synced: ${pPayload.length} patients${demoNote}, ${pushedLogs} new log(s), ${sPayload.length} screens.`, "success");
+          setSbFeedback(`Synced: ${pPayload.length} patients${demoNote}, ${pushedLogs} new log(s), ${sPayload.length} screens, ${cPayload.length} CRFs.`, "success");
           showToast("Cloud sync complete");
         } catch (err) {
           setSbFeedback(`Push failed: ${err.message}`, "error");
