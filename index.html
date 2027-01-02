@@ -140,7 +140,7 @@
           <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-[var(--foreground)]">ADS WhatsApp RCT Dispatch</h1>
           <span class="badge-soft text-[var(--muted-foreground)]" id="header-clinic-badge">GMCH Nagpur</span>
           <span class="badge-soft text-[var(--muted-foreground)]">ICD-11: 6C40.2</span>
-          <span class="badge-soft font-mono text-[var(--muted-foreground)]" id="header-version-badge">v3.0</span>
+          <span class="badge-soft font-mono text-[var(--muted-foreground)]" id="header-version-badge">v3.1</span>
         </div>
         <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
           12-Week Unidirectional EN / मराठी / हिन्दी · 24-Message CVI-Locked Bank · HITL Protocol
@@ -1751,7 +1751,10 @@
                 <span class="badge-soft">Wk ${w} · ${nm ? `Next #${nm}` : "24/24"}</span>
                 <span class="badge-soft" style="${al === "DUE" ? "color:var(--warning);border-color:var(--warning);" : al === "OPTED OUT" ? "color:var(--error);border-color:var(--error);" : ""}">${al}</span>
               </div>
-              <button type="button" class="btn-ghost px-2 py-1 rounded" data-pact="edit" data-id="${esc(p.id)}">Edit</button>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" class="btn-secondary text-xs px-2 py-1 rounded" data-pact="assess" data-id="${esc(p.id)}">Assess</button>
+                <button type="button" class="btn-ghost px-2 py-1 rounded" data-pact="edit" data-id="${esc(p.id)}">Edit</button>
+              </div>
             </div>`;
           }).join("")}</div>`;
           return;
@@ -1784,6 +1787,7 @@
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button type="button" class="btn-primary text-xs font-medium px-2.5 py-1.5 rounded-lg" data-pact="assess" data-id="${esc(p.id)}">Assess (CRF)</button>
               <button type="button" class="btn-secondary text-xs px-2.5 py-1.5 rounded-lg" data-pact="edit" data-id="${esc(p.id)}">Edit</button>
               ${isConf
                 ? `<button type="button" class="text-xs px-2.5 py-1.5 rounded-lg font-medium" style="background:var(--error);color:#fff;" data-pact="confirm-del" data-id="${esc(p.id)}">Confirm</button>
@@ -2082,7 +2086,7 @@
         const qaLdParsed = qaLdRaw === "" ? null : Math.max(0, parseInt(qaLdRaw, 10));
         const qaLd = (qaLdParsed === null || Number.isNaN(qaLdParsed)) ? null : qaLdParsed;
         const qaQty = document.getElementById("qa-last-drink-qty").value.trim();
-        state.patients.push({
+        const newPt = {
           id: uid("p"), studyId: sid, name, greeting: name.split(/\s+/)[0],
           phone: digits.length === 10 ? digits : phone, lang: document.getElementById("qa-lang").value,
           enrollmentDate: document.getElementById("qa-enroll").value || localDateKey(new Date()),
@@ -2091,14 +2095,37 @@
           lastDrinkDaysBack: qaLd, lastDrinkQty: qaQty,
           msgConsent: true, privacyCoached: false, crisisExplained: false,
           caregiverName: "", caregiverPhone: "", caregiverConsent: false, optedOut: false, active: true, notes: ""
-        });
+        };
+        state.patients.push(newPt);
         saveState(); renderHeader();
         document.getElementById("qa-study-id").value = nextStudyIdSuggestion();
         document.getElementById("qa-name").value = ""; document.getElementById("qa-phone").value = "";
         document.getElementById("qa-last-drink-days").value = ""; document.getElementById("qa-last-drink-qty").value = "";
         fb.textContent = `Added ${sid} (${state.patients.length}/${state.settings.armATarget})`; fb.style.color = "var(--success)";
-        renderRoster(); document.getElementById("qa-name").focus();
+        renderRoster();
+        showToast(`Added ${sid} — opening M0 Assessment tabs`);
+        openCrfForPatient(newPt, "M0");
       });
+
+      function openCrfForPatient(p, preferredVisit) {
+        const vm = preferredVisit || "M0";
+        const existing = (state.outcomesCrf || []).find(
+          r => (r.studyId || "").toUpperCase() === (p.studyId || "").toUpperCase() && r.visitMonth === vm
+        );
+        if (existing) {
+          crfDraft = JSON.parse(JSON.stringify(existing));
+        } else {
+          crfDraft = emptyCrfDraft();
+          crfDraft.studyId = p.studyId;
+          crfDraft.preferredLang = p.lang || "Marathi";
+          crfDraft.visitMonth = vm;
+          crfDraft.visitDate = localDateKey(new Date());
+          crfDraft.recordId = `CRF-${String(p.studyId || "").toUpperCase().replace(/[^A-Z0-9]/g, "")}-${vm}`;
+        }
+        activeCrfSub = "overview";
+        switchTab("crf");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
 
       document.getElementById("pf-last-drink-days").addEventListener("input", e => {
         const raw = e.target.value.trim();
@@ -2158,9 +2185,17 @@
           active: document.getElementById("pf-active").checked,
           optedOut: document.getElementById("pf-opted-out").checked
         };
-        if (id) { const idx = state.patients.findIndex(p => p.id === id); if (idx >= 0) state.patients[idx] = { ...state.patients[idx], ...payload }; showToast("Updated"); }
-        else { state.patients.push({ id: uid("p"), ...payload }); showToast("Added"); }
-        saveState(); closeModal("modal-patient"); renderHeader(); renderRoster();
+        if (id) {
+          const idx = state.patients.findIndex(p => p.id === id);
+          if (idx >= 0) state.patients[idx] = { ...state.patients[idx], ...payload };
+          saveState(); closeModal("modal-patient"); renderHeader(); renderRoster(); showToast("Updated");
+        } else {
+          const newPt = { id: uid("p"), ...payload };
+          state.patients.push(newPt);
+          saveState(); closeModal("modal-patient"); renderHeader(); renderRoster();
+          showToast(`Added ${newPt.studyId} — opening M0 Assessment tabs`);
+          openCrfForPatient(newPt, "M0");
+        }
       });
 
       document.getElementById("roster-list").addEventListener("click", e => {
@@ -2168,7 +2203,8 @@
         const act = el.getAttribute("data-pact"), id = el.getAttribute("data-id");
         if (act === "cancel-del") { confirmDeletePid = null; renderRoster(); return; }
         const p = state.patients.find(x => x.id === id); if (!p) return;
-        if (act === "del") { confirmDeletePid = id; renderRoster(); }
+        if (act === "assess") { openCrfForPatient(p, "M0"); }
+        else if (act === "del") { confirmDeletePid = id; renderRoster(); }
         else if (act === "confirm-del") { state.patients = state.patients.filter(x => x.id !== id); confirmDeletePid = null; saveState(); renderHeader(); renderRoster(); showToast("Removed"); }
         else if (act === "edit") {
           document.getElementById("patient-modal-title").textContent = `Edit ${p.studyId}`;

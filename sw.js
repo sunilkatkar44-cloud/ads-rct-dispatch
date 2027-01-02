@@ -1,5 +1,5 @@
 // Network-first Service Worker (no stale HTTP cache) for ADS WhatsApp RCT Dispatch
-const CACHE_NAME = "ads-rct-dispatch-v5";
+const CACHE_NAME = "ads-rct-dispatch-v6";
 const STATIC_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {
